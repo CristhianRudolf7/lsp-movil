@@ -58,17 +58,23 @@ La web incluye cambio de cámara, letra/confianza y alternativas, estabilizació
 
 Los detalles están en [web/README.md](web/README.md). La publicación actual se registra en `web/deployment.json`.
 
-## Android
+## Android — LSP Móvil (v2.0.0)
+
+Evolución móvil integral construida sobre el traductor offline original (MediaPipe + Extra Trees intacto) con arquitectura MVVM/Repositorios en Kotlin, Jetpack Compose, Room, DataStore y WorkManager:
+
+1. **Onboarding + Login con DNI y Perfil**: Bienvenida en 3 pasos, registro e inicio de sesión local con DNI peruano (8 dígitos exactos) y contraseña hasheada (`PBKDF2WithHmacSHA256` + salt único, bloqueo temporal tras 5 intentos fallidos), perfil con nivel/XP y racha diaria.
+2. **Modo Práctica y Retos (tipo Duolingo)**: 5 lecciones progresivas cubriendo las 24 letras estáticas + Reto Contrarreloj de 60 segundos usando cámara en vivo, pista visual, combo y guardado en Room.
+3. **Historial y Frases Favoritas**: Constructor de frases en cámara, guardado en Room, buscador en tiempo real, frases frecuentes pre-cargadas con reproducción en voz (TTS) o en señas (`Texto a señas`) en un toque y botón de compartir (`Intent.ACTION_SEND`).
+4. **Dashboard de Progreso**: KPIs de letras dominadas, precisión promedio y racha diaria, gráfico Donut de dominio, actividad de los últimos 7 días, cuadrícula interactiva de las 24 letras e historial reciente de sesiones.
+5. **Ajustes y funciones nativas**: Modo Claro/Oscuro/Sistema preservando la paleta de marca, velocidad y tono de voz TTS, vibración háptica al detectar una letra y recordatorios diarios con notificaciones (`WorkManager`).
 
 Requisitos: JDK 17, Android SDK con plataforma 36 y las dependencias de Gradle. Crea `local.properties` con `sdk.dir` apuntando a tu SDK local, o configura `ANDROID_HOME`.
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:assembleRelease
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 ```
 
-El APK queda en `app/build/outputs/apk/release/app-release.apk`. La configuración actual firma con una clave de depuración para instalación directa; una publicación en tienda requiere una clave de release propia.
-
-La versión Android 1.1.0 añade la interfaz Texto a señas. Las láminas de Android son máscaras blancas con transparencia que la interfaz colorea; la web usa las ilustraciones originales completas.
+Los APKs quedan en `app/build/outputs/apk/debug/app-debug.apk` y `app/build/outputs/apk/release/app-release.apk`. La configuración actual firma con una clave de depuración para instalación directa; una publicación en tienda requiere una clave de release propia.
 
 ## Verificación
 
