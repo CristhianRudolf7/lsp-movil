@@ -282,22 +282,11 @@ fun PracticeSessionScreen(
     BackHandler(onBack = onClose)
 
     if (!hasCameraPermission) {
-        Box(Modifier.fillMaxSize()) {
-            PermissionScreen(
-                permanentlyDenied = cameraPermanentlyDenied,
-                onRequest = onRequestCamera,
-                bottomInset = 24.dp,
-            )
-            GlassVectorButton(
-                icon = Icons.Rounded.Close,
-                contentDescription = "Cerrar",
-                onClick = onClose,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(16.dp),
-            )
-        }
+        PracticeCameraPermissionGate(
+            permanentlyDenied = cameraPermanentlyDenied,
+            onRequestCamera = onRequestCamera,
+            onClose = onClose,
+        )
         return
     }
 
@@ -569,6 +558,31 @@ fun PracticeSessionScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun PracticeCameraPermissionGate(
+    permanentlyDenied: Boolean,
+    onRequestCamera: () -> Unit,
+    onClose: () -> Unit,
+) {
+    BackHandler(onBack = onClose)
+    Box(Modifier.fillMaxSize()) {
+        PermissionScreen(
+            permanentlyDenied = permanentlyDenied,
+            onRequest = onRequestCamera,
+            bottomInset = 24.dp,
+        )
+        GlassVectorButton(
+            icon = Icons.Rounded.Close,
+            contentDescription = "Cerrar",
+            onClick = onClose,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(16.dp),
+        )
     }
 }
 

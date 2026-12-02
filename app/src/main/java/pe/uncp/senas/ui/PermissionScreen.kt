@@ -35,12 +35,15 @@ import pe.uncp.senas.ui.theme.SenasThemeTokens
 fun PermissionScreen(permanentlyDenied: Boolean, onRequest: () -> Unit, bottomInset: Dp) {
     val colors = SenasThemeTokens.colors
     Box(
-        Modifier.fillMaxSize().background(
-            Brush.radialGradient(
-                listOf(colors.indigo.copy(alpha = if (colors.isDark) 0.35f else 0.16f), colors.background),
-                radius = 1400f,
+        Modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .background(
+                Brush.radialGradient(
+                    listOf(colors.indigo.copy(alpha = if (colors.isDark) 0.35f else 0.16f), Color.Transparent),
+                    radius = 1400f,
+                )
             )
-        )
     ) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().padding(start = 28.dp, end = 28.dp, bottom = bottomInset + 24.dp),
