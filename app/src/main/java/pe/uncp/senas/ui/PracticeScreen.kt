@@ -1,5 +1,6 @@
 package pe.uncp.senas.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -274,11 +275,29 @@ fun PracticeSessionScreen(
     vm: TranslatorViewModel,
     practiceRepository: PracticeRepository,
     hasCameraPermission: Boolean,
+    cameraPermanentlyDenied: Boolean,
     onRequestCamera: () -> Unit,
     onClose: () -> Unit,
 ) {
+    BackHandler(onBack = onClose)
+
     if (!hasCameraPermission) {
-        PermissionScreen(permanentlyDenied = false, onRequest = onRequestCamera, bottomInset = 24.dp)
+        Box(Modifier.fillMaxSize()) {
+            PermissionScreen(
+                permanentlyDenied = cameraPermanentlyDenied,
+                onRequest = onRequestCamera,
+                bottomInset = 24.dp,
+            )
+            GlassVectorButton(
+                icon = Icons.Rounded.Close,
+                contentDescription = "Cerrar",
+                onClick = onClose,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+                    .padding(16.dp),
+            )
+        }
         return
     }
 
@@ -377,8 +396,9 @@ fun PracticeSessionScreen(
             combo++
             if (combo > bestCombo) bestCombo = combo
             score += 100 + (combo - 1) * 20
+            val matchedLetter = currentTarget
             scope.launch {
-                practiceRepository.recordLetterAttempt(userId, currentTarget, correct = true, confidence = ev.confidence)
+                practiceRepository.recordLetterAttempt(userId, matchedLetter, correct = true, confidence = ev.confidence)
             }
             nextLetter()
         }
@@ -531,10 +551,11 @@ fun PracticeSessionScreen(
                     }
                     OutlinedButton(
                         onClick = {
+                            val skippedLetter = currentTarget
                             attempts++
                             combo = 0
                             scope.launch {
-                                practiceRepository.recordLetterAttempt(userId, currentTarget, correct = false, confidence = 0f)
+                                practiceRepository.recordLetterAttempt(userId, skippedLetter, correct = false, confidence = 0f)
                             }
                             nextLetter()
                         },

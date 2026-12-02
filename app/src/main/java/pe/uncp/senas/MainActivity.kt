@@ -156,7 +156,10 @@ private fun RootApp(
                 vm = vm,
                 container = container,
                 settings = settings,
-                onLoggedOut = { showRegister = false },
+                onLoggedOut = {
+                    vm.clearPhrase()
+                    showRegister = false
+                },
             )
         }
     }
@@ -224,6 +227,20 @@ private fun MainAuthenticatedApp(
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val contentInset = navBottom + 86.dp
 
+    val permanentlyDenied = asked && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+    val requestCameraOrSettings = {
+        if (permanentlyDenied) {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null),
+                )
+            )
+        } else {
+            launcher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
     if (activePractice != null) {
         PracticeSessionScreen(
             mode = activePractice!!,
@@ -231,7 +248,8 @@ private fun MainAuthenticatedApp(
             vm = vm,
             practiceRepository = container.practiceRepository,
             hasCameraPermission = granted,
-            onRequestCamera = { launcher.launch(Manifest.permission.CAMERA) },
+            cameraPermanentlyDenied = permanentlyDenied,
+            onRequestCamera = requestCameraOrSettings,
             onClose = { activePractice = null },
         )
         return
@@ -262,21 +280,9 @@ private fun MainAuthenticatedApp(
                         bottomInset = contentInset,
                     )
                 } else {
-                    val permanentlyDenied = asked && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
                     PermissionScreen(
                         permanentlyDenied = permanentlyDenied,
-                        onRequest = {
-                            if (permanentlyDenied) {
-                                context.startActivity(
-                                    Intent(
-                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                        Uri.fromParts("package", context.packageName, null),
-                                    )
-                                )
-                            } else {
-                                launcher.launch(Manifest.permission.CAMERA)
-                            }
-                        },
+                        onRequest = requestCameraOrSettings,
                         bottomInset = contentInset,
                     )
                 }
