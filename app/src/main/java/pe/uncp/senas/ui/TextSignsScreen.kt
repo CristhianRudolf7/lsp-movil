@@ -132,16 +132,16 @@ fun TextSignsScreen(
                 )
                 if (text.isNotBlank()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(onClick = { onSpeak(text) }, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = { onSpeak(text) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 12.dp)) {
                             Icon(Icons.Rounded.VolumeUp, null)
-                            Spacer(Modifier.width(4.dp))
-                            Text("Voz")
+                            Spacer(Modifier.width(6.dp))
+                            Text("Voz", maxLines = 1, softWrap = false)
                         }
                         if (onSaveHistory != null) {
-                            OutlinedButton(onClick = { onSaveHistory(text) }, modifier = Modifier.weight(1f)) {
+                            OutlinedButton(onClick = { onSaveHistory(text) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 12.dp)) {
                                 Icon(Icons.Rounded.BookmarkAdd, null)
-                                Spacer(Modifier.width(4.dp))
-                                Text("Guardar")
+                                Spacer(Modifier.width(6.dp))
+                                Text("Guardar", maxLines = 1, softWrap = false)
                             }
                         }
                         if (onShare != null) {
