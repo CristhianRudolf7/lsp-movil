@@ -73,6 +73,9 @@ class TranslatorViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { it.copy(ready = true) }
             } catch (e: Exception) {
                 _state.update { it.copy(error = e.message ?: "No se pudo cargar el modelo") }
+            } catch (e: LinkageError) {
+                // Native MediaPipe library missing for this device/ABI: report instead of crashing.
+                _state.update { it.copy(error = "No se pudo cargar el detector de manos") }
             }
         }
     }

@@ -73,6 +73,7 @@
 \newcommand{\nota}[1]{\par\vspace{3pt}{\small\setstretch{1.15}\noindent\textit{Nota.} #1\par}}
 \newcommand{\headrow}{\rowcolor{uncplight}}
 \newcommand{\best}{\rowcolor{goldlight}}
+\newcommand{\swatch}[1]{\tikz[baseline=-0.1ex]\fill[#1, rounded corners=1pt] (0,0) rectangle (0.24cm,0.24cm);~}
 
 % Pantalla de teléfono con esquinas redondeadas
 \newcommand{\phone}[2]{%
@@ -159,7 +160,7 @@ Huancayo, Perú\par
 % RESUMEN
 % =====================================================================
 \section{Resumen}
-\noindent Se desarrolla un prototipo web y una aplicación móvil Android, LSP Móvil, para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana, componer mensajes con reproducción por voz y practicar el deletreo dactilológico. El primer objetivo es comparar seis algoritmos de aprendizaje automático mediante una representación común de la mano. La evaluación computacional emplea 2500 registros con 15 ángulos articulares, una orientación y 25 clases balanceadas; se reservan 500 registros para prueba y se utilizan 2000 para entrenamiento, con validación cruzada de cinco particiones. Extra Trees obtiene el mayor desempeño observado: 97,80~\% de exactitud, 97,78~\% de F1 macro y 0,9772 de MCC; al conservar el orden por clase alcanza 96,20~\%. El segundo objetivo es convertir el traductor en una aplicación móvil integral sin alterar su inferencia local con MediaPipe y Extra Trees. La aplicación, escrita en Kotlin con Jetpack Compose, incorpora bienvenida en tres pasos, registro e inicio de sesión con DNI y contraseña, perfil con racha diaria, lecciones y retos contrarreloj con la cámara, historial y frases favoritas, un panel de progreso y ajustes de tema, voz, vibración y recordatorios. Los datos se guardan en el dispositivo con Room y DataStore, y 28 pruebas automatizadas verifican la paridad del modelo, la seguridad de la autenticación, la lógica de progreso y la interfaz. La falta de identificadores de participantes impide demostrar generalización a personas nuevas, y el alcance se limita a letras estáticas: no equivale a traducir conversaciones en lengua de señas.
+\noindent Se desarrolla un prototipo web y una aplicación móvil Android, LSP Móvil, para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana, componer mensajes con reproducción por voz y practicar el deletreo dactilológico. El primer objetivo es comparar seis algoritmos de aprendizaje automático mediante una representación común de la mano. La evaluación computacional emplea 2500 registros con 15 ángulos articulares, una orientación y 25 clases balanceadas; se reservan 500 registros para prueba y se utilizan 2000 para entrenamiento, con validación cruzada de cinco particiones. Extra Trees obtiene el mayor desempeño observado: 97,80~\% de exactitud, 97,78~\% de F1 macro y 0,9772 de MCC; al conservar el orden por clase alcanza 96,20~\%. El segundo objetivo es convertir el traductor en una aplicación móvil integral sin alterar su inferencia local con MediaPipe y Extra Trees. La aplicación, escrita en Kotlin con Jetpack Compose, incorpora bienvenida en tres pasos, registro e inicio de sesión con DNI y contraseña, perfil con racha diaria, lecciones y retos contrarreloj con la cámara, historial y frases favoritas, un panel de progreso y ajustes de tema, voz, vibración y recordatorios. Los datos se guardan en el dispositivo con Room y DataStore, y 29 pruebas automatizadas verifican la paridad del modelo, la seguridad de la autenticación, la lógica de progreso y la interfaz. La falta de identificadores de participantes impide demostrar generalización a personas nuevas, y el alcance se limita a letras estáticas: no equivale a traducir conversaciones en lengua de señas.
 
 \vspace{6pt}
 \noindent\textit{Palabras clave:} lengua de señas peruana, reconocimiento de posturas, aprendizaje automático, aplicación móvil, Jetpack Compose, aprendizaje gamificado.
@@ -372,11 +373,11 @@ La aplicación se amplió con cinco módulos además del traductor. La Tabla~\re
 \begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.5cm} X@{}}
 \toprule\headrow
 \textbf{Módulo} & \textbf{Funciones principales}\\\midrule
-{\color{appviolet}■} Bienvenida, acceso y perfil & Bienvenida en tres pasos; registro e inicio de sesión con DNI y contraseña; bloqueo temporal tras cinco intentos fallidos; perfil con nombre editable, nivel, experiencia (XP) y racha diaria.\\
-{\color{appindigo}■} Práctica y retos & Cinco lecciones por grupos de letras con la cámara; reto contrarreloj de 60 segundos con combos; puntaje, precisión y dominio por letra guardados en Room; guía del alfabeto.\\
-{\color{appteal}■} Historial y frases & Traducciones recientes con buscador y favoritas; diez frases frecuentes; reproducción en voz o en señas con un toque; compartir con otras aplicaciones.\\
-{\color{uncpgreen}■} Panel de progreso & Letras dominadas de 24, precisión promedio, racha actual y máxima, mejor reto, gráfico de anillo, barras de siete días y cuadrícula de dominio.\\
-{\color{appamber}■} Ajustes nativos & Tema claro, oscuro o del sistema; velocidad y tono de voz; vibración al reconocer una letra; recordatorio diario con hora configurable y notificación de prueba.\\\bottomrule
+\swatch{appviolet}Bienvenida, acceso y perfil & Bienvenida en tres pasos; registro e inicio de sesión con DNI y contraseña; bloqueo temporal tras cinco intentos fallidos; perfil con nombre editable, nivel, experiencia (XP) y racha diaria.\\
+\swatch{appindigo}Práctica y retos & Cinco lecciones por grupos de letras con la cámara; reto contrarreloj de 60 segundos con combos; puntaje, precisión y dominio por letra guardados en Room; guía del alfabeto.\\
+\swatch{appteal}Historial y frases & Traducciones recientes con buscador y favoritas; diez frases frecuentes; reproducción en voz o en señas con un toque; compartir con otras aplicaciones.\\
+\swatch{uncpgreen}Panel de progreso & Letras dominadas de 24, precisión promedio, racha actual y máxima, mejor reto, gráfico de anillo, barras de siete días y cuadrícula de dominio.\\
+\swatch{appamber}Ajustes nativos & Tema claro, oscuro o del sistema; velocidad y tono de voz; vibración al reconocer una letra; recordatorio diario con hora configurable y notificación de prueba.\\\bottomrule
 \end{tabularx}
 \nota{Elaboración propia. Todos los módulos funcionan sin conexión a internet y guardan los datos solo en el teléfono.}
 \end{table}
@@ -410,7 +411,7 @@ La base de datos Room contiene cinco tablas relacionadas por el identificador de
   ent/.style={rectangle split, rectangle split parts=2, draw=#1!80!black, line width=0.8pt, rounded corners=3pt,
     rectangle split part fill={#1!85, white}, font=\footnotesize, execute at begin node={\setstretch{1}}, align=left, text width=5.6cm, inner sep=4pt},
   rel/.style={line width=0.8pt, color=muted}]
-\node[ent=uncpgreen, text width=4.2cm] (u) at (0,0) {\textcolor{white}{\textbf{users} · usuarios}\nodepart{two}id (PK)\\dni (único, 8 dígitos)\\fullName\\passwordHash, passwordSalt\\totalXp\\failedAttempts, lockedUntilMs\\createdAtMs};
+\node[ent=uncpgreen, text width=4.2cm] (u) at (0,0) {\textcolor{white}{\textbf{users} · usuarios}\nodepart{two}id (PK)\\dni (único, 8 dígitos)\\fullName\\passwordHash, passwordSalt\\totalXp\\failedAttempts\\\mbox{lockedUntilMs}\\createdAtMs};
 \node[ent=appteal, anchor=west] (h) at (6.2,3.0) {\textcolor{white}{\textbf{translation\_history} · historial}\nodepart{two}id (PK), userId (FK)\\text, source, isFavorite, createdAtMs};
 \node[ent=appviolet, anchor=west] (s) at (6.2,1.0) {\textcolor{white}{\textbf{practice\_sessions} · sesiones}\nodepart{two}id (PK), userId (FK), mode, lessonTitle\\score, correctCount, totalCount\\accuracy, xpEarned, durationSeconds};
 \node[ent=appindigo, anchor=west] (m) at (6.2,-1.1) {\textcolor{white}{\textbf{letter\_mastery} · dominio por letra}\nodepart{two}userId + letter (PK)\\attempts, corrects, totalConfidence};
@@ -523,7 +524,7 @@ Extra Trees obtiene la mayor exactitud, pero también el mayor tiempo de inferen
 \end{figure}
 
 \subsection{Verificación de la aplicación móvil}
-La suite automatizada de la aplicación contiene 28 pruebas en ocho grupos y todas se aprueban sin fallos (Figura~\ref{fig:pruebas}). La compilación genera un instalable de publicación de 49,9 MB que incluye el modelo de MediaPipe, el clasificador Extra Trees, las 27 imágenes del alfabeto y los permisos de cámara, vibración y notificaciones; la revisión del instalable confirmó la presencia de esos recursos. Las pruebas de paridad siguen aprobándose, lo que confirma que la ampliación no alteró las predicciones del traductor.
+La suite automatizada de la aplicación contiene 29 pruebas en ocho grupos y todas se aprueban sin fallos (Figura~\ref{fig:pruebas}). La compilación genera un instalable de publicación de 49,9 MB que incluye el modelo de MediaPipe, el clasificador Extra Trees, las 27 imágenes del alfabeto y los permisos de cámara, vibración y notificaciones; la revisión del instalable confirmó la presencia de esos recursos. Las pruebas de paridad siguen aprobándose, lo que confirma que la ampliación no alteró las predicciones del traductor.
 
 \begin{figure}[!htbp]
 \caption{Pruebas automatizadas de la aplicación por grupo}\label{fig:pruebas}
@@ -532,7 +533,7 @@ La suite automatizada de la aplicación contiene 28 pruebas en ocho grupos y tod
 \nota{Elaboración propia a partir del código de pruebas del proyecto. Colores: verde, traductor; ámbar, autenticación; turquesa, lógica de progreso; índigo, base de datos; violeta, interfaz. Todas las pruebas se ejecutaron con resultado satisfactorio en diciembre de 2026.}
 \end{figure}
 
-La aplicación suma 6254 líneas de código Kotlin. Dos tercios corresponden a la interfaz, lo que refleja el peso de las nuevas pantallas, mientras que el traductor original representa una parte pequeña y estable del total (Figura~\ref{fig:codigo}). La Tabla~\ref{tab:apk} resume las características del instalable obtenido.
+La aplicación suma 6262 líneas de código Kotlin. Dos tercios corresponden a la interfaz, lo que refleja el peso de las nuevas pantallas, mientras que el traductor original representa una parte pequeña y estable del total (Figura~\ref{fig:codigo}). La Tabla~\ref{tab:apk} resume las características del instalable obtenido.
 
 \begin{figure}[!htbp]
 \caption{Distribución del código fuente por capa}\label{fig:codigo}
@@ -553,7 +554,7 @@ Tamaño del instalable & 49,9 MB (versión de publicación)\\
 Recursos incluidos & Modelo MediaPipe de mano, clasificador Extra Trees y 27 imágenes de señas\\
 Permisos & Cámara, vibración y notificaciones\\
 Funcionamiento & Completo sin conexión; datos guardados solo en el teléfono\\
-Pruebas & 28 pruebas automatizadas aprobadas; análisis Lint de publicación sin errores\\\bottomrule
+Pruebas & 29 pruebas automatizadas aprobadas; análisis Lint de publicación sin errores\\\bottomrule
 \end{tabularx}
 \nota{Elaboración propia a partir de la compilación del 2 de diciembre de 2026.}
 \end{table}
@@ -585,7 +586,7 @@ La validación cruzada y la separación que conserva el orden por clase mantiene
 
 La representación angular y el entrenamiento en CPU ofrecen una base compacta para un prototipo web y móvil. La ventaja práctica potencial es utilizar dispositivos comunes y evitar entrenamiento de redes profundas para esta clasificación. La contrapartida es que la extracción geométrica depende del detector y de las condiciones de imagen. Además, el algoritmo de mayor exactitud tuvo mayor coste de inferencia que las demás alternativas evaluadas.
 
-La aplicación LSP Móvil demuestra que el reconocedor puede integrarse en una aplicación móvil completa sin alterar sus predicciones: suma acceso con DNI y contraseña protegida, práctica y retos con la cámara, historial y frases favoritas, panel de progreso con racha diaria y ajustes nativos, todo sin conexión y respaldado por 28 pruebas automatizadas.
+La aplicación LSP Móvil demuestra que el reconocedor puede integrarse en una aplicación móvil completa sin alterar sus predicciones: suma acceso con DNI y contraseña protegida, práctica y retos con la cámara, historial y frases favoritas, panel de progreso con racha diaria y ajustes nativos, todo sin conexión y respaldado por 29 pruebas automatizadas.
 
 El conjunto carece de identidades y sesiones, de modo que no permite afirmar generalización a personas nuevas ni desempeño poblacional en Huancayo. Tampoco se demuestra traducción de conversación continua. Los resultados se aplican a la selección experimental de un clasificador estático, y no acreditan que el nuevo modelo ya se encuentre integrado en las versiones distribuidas.
 
@@ -646,6 +647,14 @@ Wali, A., Shariq, R., Shoaib, S., Amir, S., \& Farhan, A. A. (2023). Recent prog
 % =====================================================================
 \section{Anexo. Interfaces de la aplicación móvil}
 Las capturas siguientes se obtuvieron renderizando las pantallas reales de LSP Móvil, a partir de su código fuente, en un teléfono de 360 × 800 dp. Para mostrar las pantallas con contenido se cargaron datos de demostración (una usuaria ficticia con algunas prácticas y frases guardadas); no corresponden a mediciones del clasificador ni a usuarios reales. El diseño inicial de las vistas Traducir, Alfabeto y Texto a señas puede consultarse en Figma: \url{https://www.figma.com/design/pzoKZ6hwp6WBm3whQ3SrxI}.
+
+\subsection{Traducción en tiempo real y constructor de frases}
+\begin{figure}[H]
+\caption{Pantalla principal Traducir con el constructor de frases}\label{fig:traducir}
+\centering
+\shot{0.34\textwidth}{00-traducir.png}{Traducir con frase en curso}
+\nota{Elaboración propia. La cámara en vivo no puede renderizarse fuera del teléfono, por lo que se reemplazó por un fondo neutro; el resto de la pantalla es la interfaz real. La tarjeta inferior muestra la letra confirmada, su confianza y las alternativas; encima, el constructor de frases permite escuchar, añadir espacio, borrar, guardar en el historial, marcar como favorita y compartir.}
+\end{figure}
 
 \subsection{Bienvenida y acceso con DNI}
 \begin{figure}[H]

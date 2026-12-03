@@ -93,13 +93,16 @@ fun TranslateScreen(
     voiceOn: Boolean,
     onSavePhrase: (text: String, asFavorite: Boolean) -> Unit,
     bottomInset: Dp,
+    cameraLayer: @Composable (front: Boolean) -> Unit = { isFront ->
+        CameraPreview(front = isFront, onFrame = vm::analyze, modifier = Modifier.fillMaxSize())
+    },
 ) {
     val context = LocalContext.current
     var front by rememberSaveable { mutableStateOf(true) }
     val phrase by vm.phrase.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize().background(Palette.Background)) {
-        CameraPreview(front = front, onFrame = vm::analyze, modifier = Modifier.fillMaxSize())
+        cameraLayer(front)
         HandOverlay(state.hand, mirrored = front, modifier = Modifier.fillMaxSize())
 
         // Velos superior e inferior para que el texto se lea sobre cualquier fondo.

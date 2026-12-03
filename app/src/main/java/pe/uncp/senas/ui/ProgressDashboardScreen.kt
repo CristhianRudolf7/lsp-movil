@@ -278,9 +278,11 @@ private fun LegendRow(label: String, value: String, color: Color) {
     val colors = SenasThemeTokens.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.muted, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.labelLarge, color = colors.text)
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.muted, maxLines = 1, softWrap = false)
+            Text(value, style = MaterialTheme.typography.labelLarge, color = colors.text, maxLines = 1)
+        }
     }
 }
 

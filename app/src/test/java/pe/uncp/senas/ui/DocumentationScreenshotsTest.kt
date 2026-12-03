@@ -3,6 +3,8 @@ package pe.uncp.senas.ui
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -137,6 +139,40 @@ class DocumentationScreenshotsTest {
     fun register() {
         show { RegisterScreen(authRepository = authRepo, onGoToLogin = {}, onRegistered = {}) }
         capture("03-registro.png")
+    }
+
+    @Test
+    fun translate() {
+        // MediaPipe's native library is not available on the JVM: the model loader reports an error
+        // in the background and the screen is rendered with the provided state instead.
+        val vm = pe.uncp.senas.TranslatorViewModel(app)
+        "HOLA PERU".forEach { vm.appendToPhrase(it.toString()) }
+        val state = pe.uncp.senas.TranslationState(
+            ready = true,
+            guess = pe.uncp.senas.Guess("U", 0.93f),
+            stable = "U",
+            alternatives = listOf(pe.uncp.senas.Guess("V", 0.04f), pe.uncp.senas.Guess("R", 0.02f)),
+        )
+        show {
+            TranslateScreen(
+                vm = vm,
+                state = state,
+                voiceOn = true,
+                onSavePhrase = { _, _ -> },
+                bottomInset = 16.dp,
+                cameraLayer = {
+                    // Stand-in for the live camera feed, which Robolectric cannot render.
+                    androidx.compose.foundation.layout.Box(
+                        androidx.compose.ui.Modifier.fillMaxSize().background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(androidx.compose.ui.graphics.Color(0xFF3A3550), androidx.compose.ui.graphics.Color(0xFF1C1A28)),
+                            ),
+                        ),
+                    )
+                },
+            )
+        }
+        capture("00-traducir.png")
     }
 
     @Test
