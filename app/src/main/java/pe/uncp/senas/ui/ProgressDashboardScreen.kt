@@ -48,7 +48,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pe.uncp.senas.data.local.PracticeSessionEntity
@@ -100,13 +103,20 @@ fun ProgressDashboardScreen(
                     KpiData("Racha diaria", "${progress.streak.currentStreak} días", "máx. ${progress.streak.longestStreak} días", Icons.Rounded.LocalFireDepartment, colors.amber),
                     KpiData("Contrarreloj", "${progress.bestTimedScore}", "${progress.totalSessions} sesiones", Icons.Rounded.Bolt, colors.indigo),
                 )
-                // Two cards per row; one per row with large system fonts so titles never split mid-word.
-                val perRow = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 1 else 2
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    kpis.chunked(perRow).forEach { rowItems ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            rowItems.forEach { k ->
-                                KpiCard(k.title, k.value, k.subtitle, k.icon, k.tint, Modifier.weight(1f))
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    // Two cards per row only when every title fits on one line in half the width
+                    // (card padding 2x16, icon 34, gap 8); otherwise one card per row.
+                    val measurer = rememberTextMeasurer()
+                    val titleStyle = MaterialTheme.typography.labelLarge
+                    val widestTitle = kpis.maxOf { measurer.measure(it.title, titleStyle, softWrap = false).size.width }
+                    val halfTitleSpace = with(LocalDensity.current) { ((maxWidth - 10.dp) / 2 - 32.dp - 34.dp - 8.dp).toPx() }
+                    val perRow = if (widestTitle <= halfTitleSpace) 2 else 1
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        kpis.chunked(perRow).forEach { rowItems ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                rowItems.forEach { k ->
+                                    KpiCard(k.title, k.value, k.subtitle, k.icon, k.tint, Modifier.weight(1f))
+                                }
                             }
                         }
                     }
@@ -155,8 +165,6 @@ fun ProgressDashboardScreen(
     }
 }
 
-private const val LARGE_FONT_SCALE = 1.3f
-
 private data class KpiData(val title: String, val value: String, val subtitle: String, val icon: ImageVector, val tint: Color)
 
 @Composable
@@ -200,74 +208,93 @@ private fun MasteryDonutCard(progress: ProgressSummary) {
     AppCard(Modifier.fillMaxWidth(), padding = 20.dp) {
         Text("Dominio del alfabeto", style = MaterialTheme.typography.titleMedium, color = colors.text)
         Spacer(Modifier.height(14.dp))
-        val largeText = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
-        val ring: @Composable () -> Unit = {
-            Box(Modifier.size(if (largeText) 168.dp else 124.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize().padding(8.dp)) {
-                    val stroke = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
-                    val topLeft = Offset.Zero
-                    val arcSize = Size(size.width, size.height)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // Side by side only when the ring centre and every legend line fit on one line;
+            // otherwise a larger ring with the legend below at full width.
+            val measurer = rememberTextMeasurer()
+            val density = LocalDensity.current
+            fun widthOf(text: String, style: TextStyle) = measurer.measure(text, style, softWrap = false).size.width
+            val centreWidth = maxOf(
+                widthOf("$pct%", MaterialTheme.typography.titleLarge),
+                widthOf("dominado", MaterialTheme.typography.labelSmall),
+            )
+            val legendWidth = maxOf(
+                listOf("Dominadas", "En progreso", "Por practicar").maxOf { widthOf(it, MaterialTheme.typography.bodyMedium) },
+                listOf(progress.masteredCount, progress.inProgressCount, progress.notStartedCount)
+                    .maxOf { widthOf("$it letras", MaterialTheme.typography.labelLarge) },
+            )
+            // Small ring: 124 box - 2x8 padding - 2x16 stroke = 76 inner; legend: ring + gap 20 + dot 10 + gap 10.
+            val fitsSideBySide = with(density) {
+                centreWidth <= 76.dp.toPx() && legendWidth <= (maxWidth - 124.dp - 40.dp).toPx()
+            }
+            val stacked = !fitsSideBySide
+            val ring: @Composable () -> Unit = {
+                Box(Modifier.size(if (stacked) 168.dp else 124.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+                        val stroke = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
+                        val topLeft = Offset.Zero
+                        val arcSize = Size(size.width, size.height)
 
-                    // Track
-                    drawArc(
-                        color = colors.outline.copy(alpha = 0.45f),
-                        startAngle = -90f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = stroke,
-                    )
-                    // In progress arc
-                    if (inProgFrac > 0f) {
+                        // Track
                         drawArc(
-                            color = colors.violet,
-                            startAngle = -90f + masteredFrac * 360f,
-                            sweepAngle = inProgFrac * 360f,
-                            useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = stroke,
-                        )
-                    }
-                    // Mastered arc
-                    if (masteredFrac > 0f) {
-                        drawArc(
-                            color = colors.teal,
+                            color = colors.outline.copy(alpha = 0.45f),
                             startAngle = -90f,
-                            sweepAngle = masteredFrac * 360f,
+                            sweepAngle = 360f,
                             useCenter = false,
                             topLeft = topLeft,
                             size = arcSize,
                             style = stroke,
                         )
+                        // In progress arc
+                        if (inProgFrac > 0f) {
+                            drawArc(
+                                color = colors.violet,
+                                startAngle = -90f + masteredFrac * 360f,
+                                sweepAngle = inProgFrac * 360f,
+                                useCenter = false,
+                                topLeft = topLeft,
+                                size = arcSize,
+                                style = stroke,
+                            )
+                        }
+                        // Mastered arc
+                        if (masteredFrac > 0f) {
+                            drawArc(
+                                color = colors.teal,
+                                startAngle = -90f,
+                                sweepAngle = masteredFrac * 360f,
+                                useCenter = false,
+                                topLeft = topLeft,
+                                size = arcSize,
+                                style = stroke,
+                            )
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("$pct%", style = MaterialTheme.typography.titleLarge, color = colors.text)
+                        Text("dominado", style = MaterialTheme.typography.labelSmall, color = colors.muted)
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$pct%", style = MaterialTheme.typography.titleLarge, color = colors.text)
-                    Text("dominado", style = MaterialTheme.typography.labelSmall, color = colors.muted)
+            }
+            val legend: @Composable (Modifier) -> Unit = { modifier ->
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier) {
+                    LegendRow("Dominadas", "${progress.masteredCount} letras", colors.teal)
+                    LegendRow("En progreso", "${progress.inProgressCount} letras", colors.violet)
+                    LegendRow("Por practicar", "${progress.notStartedCount} letras", colors.outline)
                 }
             }
-        }
-        val legend: @Composable (Modifier) -> Unit = { modifier ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier) {
-                LegendRow("Dominadas", "${progress.masteredCount} letras", colors.teal)
-                LegendRow("En progreso", "${progress.inProgressCount} letras", colors.violet)
-                LegendRow("Por practicar", "${progress.notStartedCount} letras", colors.outline)
-            }
-        }
-        if (largeText) {
-            // With large system fonts the legend gets the full card width below the ring.
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                ring()
-                Spacer(Modifier.height(16.dp))
-                legend(Modifier.fillMaxWidth())
-            }
-        } else {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                ring()
-                Spacer(Modifier.width(20.dp))
-                legend(Modifier.weight(1f))
+            if (stacked) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ring()
+                    Spacer(Modifier.height(16.dp))
+                    legend(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    ring()
+                    Spacer(Modifier.width(20.dp))
+                    legend(Modifier.weight(1f))
+                }
             }
         }
     }

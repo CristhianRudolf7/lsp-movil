@@ -186,8 +186,16 @@ class SmallScreenUiVerificationTest {
         lastChip.performClick()
     }
 
-    @Test
-    fun progressLabelsStayWholeWithLargestSystemFont() {
+    // Android "Normal", "Grande" (1.15), an intermediate 1.25 and the largest 2.0 font sizes.
+    @Test fun progressLabelsStayWholeAtNormalFont() = checkProgressLabelsAt(1.0f)
+
+    @Test fun progressLabelsStayWholeAtLargeFont115() = checkProgressLabelsAt(1.15f)
+
+    @Test fun progressLabelsStayWholeAtFont125() = checkProgressLabelsAt(1.25f)
+
+    @Test fun progressLabelsStayWholeWithLargestSystemFont() = checkProgressLabelsAt(2.0f)
+
+    private fun checkProgressLabelsAt(fontScale: Float) {
         val grid = MasteryCalculator.buildLetterGrid(emptyList())
         val progress = ProgressSummary(
             masteredCount = 8,
@@ -203,14 +211,14 @@ class SmallScreenUiVerificationTest {
 
         composeRule.setContent {
             val base = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2.0f)) {
+            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = fontScale)) {
                 SenasTheme(themeMode = ThemeMode.DARK) {
                     ProgressDashboardScreen(progress = progress, recentSessions = emptyList(), bottomInset = 16.dp)
                 }
             }
         }
 
-        saveScreenshot("progress-kpis-fontscale-2x-360dp.png")
+        saveScreenshot("progress-kpis-fontscale-${fontScale}x-360dp.png")
 
         // "Dominadas" also titles a KPI card, so every node with each label is checked.
         val labels = listOf("Dominadas", "Precisión", "Racha diaria", "Contrarreloj", "En progreso", "Por practicar")
@@ -220,14 +228,14 @@ class SmallScreenUiVerificationTest {
             val nodes = composeRule.onAllNodesWithText(label)
             val count = nodes.fetchSemanticsNodes().size
             assertTrue("'$label' must be rendered", count > 0)
-            (0 until count).forEach { i -> checkLabelNotClipped(label, nodes[i]) }
+            (0 until count).forEach { i -> checkLabelNotClipped(label, nodes[i], fontScale) }
         }
         composeRule.onNodeWithText("12 letras").performScrollTo().assertIsDisplayed()
 
-        saveScreenshot("progress-legend-fontscale-2x-360dp.png")
+        saveScreenshot("progress-legend-fontscale-${fontScale}x-360dp.png")
     }
 
-    private fun checkLabelNotClipped(label: String, node: SemanticsNodeInteraction) {
+    private fun checkLabelNotClipped(label: String, node: SemanticsNodeInteraction, fontScale: Float) {
         node.performScrollTo()
         node.assertIsDisplayed()
         val layouts = mutableListOf<TextLayoutResult>()
@@ -236,10 +244,10 @@ class SmallScreenUiVerificationTest {
         // Allow 1px for sub-pixel rounding between the paragraph and the laid-out node.
         val lineRight = layout.getLineRight(layout.lineCount - 1)
         assertTrue(
-            "'$label' must not be clipped at fontScale 2.0 (line=$lineRight size=${layout.size})",
+            "'$label' must not be clipped at fontScale $fontScale (line=$lineRight size=${layout.size})",
             !layout.didOverflowHeight && lineRight <= layout.size.width + 1f && !layout.isLineEllipsized(layout.lineCount - 1),
         )
-        assertTrue("'$label' must stay on one line, not split mid-word (lines=${layout.lineCount})", layout.lineCount == 1)
+        assertTrue("'$label' must stay on one line at fontScale $fontScale, not split mid-word (lines=${layout.lineCount})", layout.lineCount == 1)
         val bounds = node.getUnclippedBoundsInRoot()
         assertTrue("'$label' must fit inside 360dp (bounds=$bounds)", bounds.left >= 0.dp && bounds.right <= 360.dp)
     }
