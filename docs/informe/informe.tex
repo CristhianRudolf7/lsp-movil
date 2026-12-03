@@ -1,0 +1,688 @@
+% Informe APA (UNCP) actualizado con la aplicación móvil LSP Móvil.
+% Compilar: lualatex informe.tex (dos veces). Gráficos: python3 graficos.py
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.54cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Carlito}
+\setmonofont{Latin Modern Mono}[Scale=0.92]
+\usepackage{amsmath}
+\usepackage{polyglossia}
+\setmainlanguage{spanish}
+\usepackage{setspace}
+\setstretch{1.5}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.multipart,fit,calc,backgrounds}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+% ---------- Paleta: escudo UNCP + aplicación ----------
+\definecolor{uncpgreen}{HTML}{2E6B1F}
+\definecolor{uncpdeep}{HTML}{1F4A15}
+\definecolor{uncpgold}{HTML}{E9B500}
+\definecolor{uncplight}{HTML}{EEF5E8}
+\definecolor{goldlight}{HTML}{FFF6D6}
+\definecolor{ink}{HTML}{1E2A24}
+\definecolor{muted}{HTML}{5B6470}
+\definecolor{appviolet}{HTML}{8B6CFF}
+\definecolor{appindigo}{HTML}{5B4BDB}
+\definecolor{appteal}{HTML}{22C7B8}
+\definecolor{appamber}{HTML}{FFB547}
+\definecolor{appnight}{HTML}{15131F}
+
+\hypersetup{
+  pdftitle={Reconocimiento del alfabeto estático de la lengua de señas peruana mediante aprendizaje automático y su aplicación móvil LSP Móvil: estudio computacional para Huancayo, Perú, 2026},
+  pdfauthor={Egoavil Huaman Cristhian Rudolf; Huaynate Coriñaupa Angel Mitch; Espíritu Diaz Olayne Guadalupe Maria Isabel},
+  colorlinks=true, linkcolor=ink, urlcolor=uncpgreen, citecolor=ink
+}
+
+% ---------- Encabezados APA (niveles 1 y 2) ----------
+\titleformat{\section}{\centering\bfseries\large\color{uncpdeep}}{}{0pt}{}[{\color{uncpgold}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\bfseries\color{uncpgreen}}{}{0pt}{}
+\titleformat{\subsubsection}{\bfseries\itshape\color{uncpdeep}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{14pt}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
+\setcounter{secnumdepth}{0}
+
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\color{muted}\thepage}
+\fancyhead[L]{\small\color{muted}LSP Móvil · UNCP}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{uncpgold}\hrule height\headrulewidth width\headwidth}}
+
+% ---------- Tablas y figuras al estilo APA ----------
+\captionsetup{labelsep=newline,justification=raggedright,singlelinecheck=false,
+  labelfont={bf,color=uncpdeep},textfont={it},font={normalsize,stretch=1.15},skip=4pt}
+\captionsetup[table]{position=top}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\nota}[1]{\par\vspace{3pt}{\small\setstretch{1.15}\noindent\textit{Nota.} #1\par}}
+\newcommand{\headrow}{\rowcolor{uncplight}}
+\newcommand{\best}{\rowcolor{goldlight}}
+
+% Pantalla de teléfono con esquinas redondeadas
+\newcommand{\phone}[2]{%
+  \begin{tikzpicture}
+    \node[inner sep=0pt] (img) {\includegraphics[width=\dimexpr#1-8pt\relax]{#2}};
+    \begin{scope}[on background layer]
+      \fill[appnight, rounded corners=7pt] ($(img.south west)+(-3pt,-3pt)$) rectangle ($(img.north east)+(3pt,3pt)$);
+    \end{scope}
+    \draw[muted!60, rounded corners=7pt, line width=0.6pt] ($(img.south west)+(-3pt,-3pt)$) rectangle ($(img.north east)+(3pt,3pt)$);
+  \end{tikzpicture}}
+\newcommand{\shot}[3]{\begin{minipage}[t]{#1}\centering\phone{\linewidth}{capturas/#2}\\[3pt]{\small\setstretch{1}\textbf{\color{uncpgreen}#3}}\end{minipage}}
+
+\tikzset{
+  layer/.style={draw=#1!70!black, fill=#1!12, rounded corners=4pt, line width=0.8pt, align=center, font=\small, execute at begin node={\setstretch{1}\hyphenpenalty=10000}, inner sep=5pt},
+  chip/.style={draw=#1, fill=white, rounded corners=3pt, line width=0.6pt, align=center, font=\footnotesize, execute at begin node={\setstretch{1}}, inner sep=3pt, minimum height=0.62cm},
+  flow/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, color=muted},
+}
+
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{18pt}
+\renewcommand{\floatpagefraction}{0.75}
+\makeatother
+\begin{document}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\listtablename}{Índice de tablas}
+
+% =====================================================================
+% PORTADA
+% =====================================================================
+\begin{titlepage}
+\setstretch{1.3}
+\centering
+{\color{uncpgold}\rule{\textwidth}{2pt}}\\[10pt]
+{\Large\bfseries\color{uncpdeep} UNIVERSIDAD NACIONAL DEL CENTRO DEL PERÚ\par}
+\vspace{6pt}
+{\large\bfseries\color{uncpgreen} Facultad de Ingeniería de Sistemas\par}
+\vspace{18pt}
+\includegraphics[width=5.2cm]{escudo-uncp.png}\par
+\vspace{20pt}
+{\Large\bfseries\color{ink} Reconocimiento del alfabeto estático de la lengua de señas peruana mediante aprendizaje automático y su aplicación móvil LSP Móvil: estudio computacional para Huancayo, Perú, 2026\par}
+\vspace{14pt}
+{\large Informe de investigación\par}
+{\normalsize\color{muted} Curso de Aplicaciones Móviles — versión actualizada con la aplicación móvil integral\par}
+\vspace{20pt}
+{\bfseries\color{uncpgreen} Integrantes\par}
+Egoavil Huaman Cristhian Rudolf\par
+Huaynate Coriñaupa Angel Mitch\par
+Espíritu Diaz Olayne Guadalupe Maria Isabel\par
+\vspace{14pt}
+{\bfseries\color{uncpgreen} Repositorio de GitHub\par}
+{\small\url{https://github.com/CristhianRudolf7/lsp-estatico}\par}
+{\bfseries\color{uncpgreen} Diseño de interfaces en Figma\par}
+{\small\url{https://www.figma.com/design/pzoKZ6hwp6WBm3whQ3SrxI}\par}
+\vfill
+Huancayo, Perú\par
+2026\par
+\vspace{6pt}
+{\color{uncpgold}\rule{\textwidth}{2pt}}
+\end{titlepage}
+
+% =====================================================================
+% ÍNDICE
+% =====================================================================
+\setcounter{page}{2}
+\begingroup
+\setstretch{1.25}
+\renewcommand{\contentsname}{Índice}
+\tableofcontents
+\endgroup
+\newpage
+\begingroup
+\setstretch{1.25}
+\section*{Índice de tablas y figuras}
+\addcontentsline{toc}{section}{Índice de tablas y figuras}
+\makeatletter
+{\bfseries\color{uncpgreen} Tablas}\par\@starttoc{lot}
+\vspace{10pt}
+{\bfseries\color{uncpgreen} Figuras}\par\@starttoc{lof}
+\makeatother
+\endgroup
+\newpage
+
+% =====================================================================
+% RESUMEN
+% =====================================================================
+\section{Resumen}
+\noindent Se desarrolla un prototipo web y una aplicación móvil Android, LSP Móvil, para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana, componer mensajes con reproducción por voz y practicar el deletreo dactilológico. El primer objetivo es comparar seis algoritmos de aprendizaje automático mediante una representación común de la mano. La evaluación computacional emplea 2500 registros con 15 ángulos articulares, una orientación y 25 clases balanceadas; se reservan 500 registros para prueba y se utilizan 2000 para entrenamiento, con validación cruzada de cinco particiones. Extra Trees obtiene el mayor desempeño observado: 97,80~\% de exactitud, 97,78~\% de F1 macro y 0,9772 de MCC; al conservar el orden por clase alcanza 96,20~\%. El segundo objetivo es convertir el traductor en una aplicación móvil integral sin alterar su inferencia local con MediaPipe y Extra Trees. La aplicación, escrita en Kotlin con Jetpack Compose, incorpora bienvenida en tres pasos, registro e inicio de sesión con DNI y contraseña, perfil con racha diaria, lecciones y retos contrarreloj con la cámara, historial y frases favoritas, un panel de progreso y ajustes de tema, voz, vibración y recordatorios. Los datos se guardan en el dispositivo con Room y DataStore, y 28 pruebas automatizadas verifican la paridad del modelo, la seguridad de la autenticación, la lógica de progreso y la interfaz. La falta de identificadores de participantes impide demostrar generalización a personas nuevas, y el alcance se limita a letras estáticas: no equivale a traducir conversaciones en lengua de señas.
+
+\vspace{6pt}
+\noindent\textit{Palabras clave:} lengua de señas peruana, reconocimiento de posturas, aprendizaje automático, aplicación móvil, Jetpack Compose, aprendizaje gamificado.
+\newpage
+
+% =====================================================================
+% INTRODUCCIÓN
+% =====================================================================
+\section{Introducción}
+La comunicación en lengua de señas integra configuraciones de las manos, movimiento y componentes no manuales. Por ello, reconocer letras aisladas constituye una tarea acotada y no reemplaza la traducción de una lengua con estructura propia. Liang et al. (2023) distinguen reconocimiento y traducción y señalan que esta última exige resolver relaciones lingüísticas más amplias. Se plantea su estudio académico para Huancayo mediante dispositivos comunes.
+
+El problema técnico consiste en transformar una imagen de la mano en una etiqueta estable. La variación de postura, encuadre y orientación puede producir confusiones entre letras. Wali et al. (2023) organizan los avances del área en reconocimiento de alfabetos, palabras y oraciones y advierten limitaciones de vocabulario y condiciones de evaluación. Alyami et al. (2024) muestran que el reconocimiento continuo exige considerar información espacial y temporal y señales no manuales. Estos antecedentes justifican delimitar el presente trabajo a configuraciones estáticas de una mano.
+
+La representación mediante puntos articulares ofrece una alternativa a clasificar directamente todos los píxeles. Rodriguez et al. (2025) combinan MediaPipe con aprendizaje automático para lengua de señas mexicana y reportan 92~\% de exactitud con SVM en 29 clases estáticas. Fonseca et al. (2025) desarrollan una aplicación móvil para el alfabeto portugués con una ruta basada en imágenes y otra en puntos manuales. Estos trabajos respaldan la viabilidad de estudiar características geométricas, aunque sus resultados no son directamente intercambiables entre lenguas, conjuntos y protocolos.
+
+Un reconocedor preciso solo resulta útil si las personas pueden emplearlo con regularidad. Por ello, el proyecto final del curso de Aplicaciones Móviles amplía el traductor hacia una aplicación completa que acompaña el aprendizaje: identifica a cada usuario, guarda sus traducciones, propone práctica guiada con la cámara y muestra su avance. La aplicación conserva el procesamiento local del traductor, de modo que funciona sin conexión y las imágenes de la cámara no salen del teléfono.
+
+El propósito es doble. Primero, comparar seis clasificadores con las mismas 16 características y particiones, para seleccionar el de mayor desempeño observado y analizar sus costes y límites. Segundo, describir la arquitectura, los módulos y la verificación de la aplicación móvil construida sobre ese reconocedor. La pregunta de investigación es: ¿qué algoritmo obtiene el mejor rendimiento en el conjunto de configuraciones estáticas evaluado? Se adopta una comparación exploratoria, sin fijar un ganador como hipótesis previa. El estudio comprende la evaluación computacional de octubre de 2026 y el desarrollo de la aplicación de diciembre de 2026 para el contexto académico de Huancayo, Perú, sin una prueba poblacional local.
+\newpage
+
+% =====================================================================
+% CUERPO
+% =====================================================================
+\section{Cuerpo}
+\subsection{Objetivos y delimitación del estudio}
+\textbf{Objetivo general.} Evaluar algoritmos de aprendizaje automático para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana e integrarlos en una aplicación móvil académica para Huancayo durante 2026.
+
+\textbf{Objetivos específicos.} Describir la adquisición y transformación geométrica de la mano; entrenar seis clasificadores con un protocolo común; medir exactitud, precisión, sensibilidad, F1 macro y MCC; examinar la sensibilidad al orden de los registros; establecer condiciones para una integración responsable en el prototipo web y Android; y desarrollar una aplicación móvil con autenticación por DNI, práctica guiada, historial, panel de progreso y ajustes nativos, verificada mediante pruebas automatizadas.
+
+La variable explicativa de la comparación es el tipo de clasificador. Sus resultados se expresan en métricas de clasificación y costes computacionales. Se mantienen constantes el conjunto de características, las etiquetas y las particiones. La delimitación temática incluye 24 letras y espacio; no incorpora señas dinámicas, secuencias de palabras, análisis facial ni traducción gramatical. La delimitación espacial corresponde al contexto académico propuesto para Huancayo, no al origen geográfico demostrado de todos los registros.
+
+\subsection{Método, población de referencia y muestra}
+Se realiza un estudio cuantitativo, aplicado y comparativo mediante evaluación computacional de clasificación supervisada. No existe intervención clínica ni experimento con una población humana reclutada. La unidad de análisis es un registro geométrico etiquetado de la mano. El universo de referencia operativo es la tabla disponible de 2500 registros; todos se incorporan al análisis. No es posible definir una población de personas representada por esa tabla, debido a la ausencia de identidades y sesiones.
+
+La distribución es balanceada: 100 registros en cada una de las 25 clases. El conjunto de entrenamiento contiene 2000 registros y el conjunto de prueba, 500. Estos 500 registros no representan 500 participantes. Las clases corresponden a espacio y a las letras A, B, C, D, E, F, G, H, I, K, L, M, N, O, P, Q, R, S, T, U, V, W, X e Y. J, Ñ y Z no se incluyen entre las etiquetas evaluadas; no se presenta esta selección como una cobertura completa del alfabeto o de la lengua.
+
+Se verifica que los valores sean finitos y que no existan duplicados exactos de las características o de las filas completas. El balance evita que una clase domine la exactitud por frecuencia, pero no garantiza diversidad de personas o independencia entre capturas. Ejemplos consecutivos de una misma mano pueden mantener semejanzas aun sin ser duplicados exactos.
+
+\subsection{Técnicas e instrumentos de adquisición}
+Los instrumentos históricos son una cámara, el detector de puntos manuales de MediaPipe y herramientas de procesamiento de imágenes. La cámara recoge cuadros de la mano mientras se asigna la etiqueta de la letra representada. MediaPipe localiza 21 puntos: la muñeca y cuatro puntos por dedo. Se calculan los mínimos y máximos horizontales y verticales para establecer un rectángulo que delimite la mano.
+
+Las coordenadas normalizadas se convierten a píxeles mediante las dimensiones del cuadro. Sea $d$ el mayor lado del rectángulo, $W$ el ancho y $H$ el alto de la imagen. Los límites del recorte histórico son:
+\begin{align}
+d &= \max(x_{\text{máx}} - x_{\text{mín}},\; y_{\text{máx}} - y_{\text{mín}}),\\
+x'_0 &= \max(x_{\text{mín}} - \lfloor 0{,}25d \rfloor,\; 0),\\
+x'_1 &= \min(x_{\text{mín}} + \lfloor 1{,}25d \rfloor,\; W),\\
+y'_0 &= \max(y_{\text{mín}} - \lfloor 0{,}25d \rfloor,\; 0),\\
+y'_1 &= \min(y_{\text{mín}} + \lfloor 1{,}25d \rfloor,\; H).
+\end{align}
+\noindent La expansión utiliza 25~\% del mayor lado como margen. El recorte se ancla en las coordenadas mínimas y tiene aproximadamente $1{,}5d$ por lado antes de limitarse al borde del cuadro. Esta descripción sigue la rutina recuperada; no presupone un recorte perfectamente centrado sobre el rectángulo original.
+
+Se aceptan recortes cuyo ancho y alto superen 224 píxeles y se redimensionan a 224 × 224 píxeles. Cada imagen se asocia a una etiqueta y la rutina intenta reunir 100 imágenes por clase. El tamaño uniforme facilita el procesamiento posterior. Si el recorte es truncado por un borde, el redimensionamiento directo puede alterar su proporción y la geometría observada.
+
+La rutina histórica se recuperó como evidencia del procedimiento, pero no se volvió a ejecutar la cámara durante la comparación. El análisis parte de las características angulares disponibles. No se comprobó una correspondencia individual entre cada imagen histórica y cada fila evaluada. Esta separación permite describir la adquisición sin atribuir a la ejecución actual una campaña de captura que no realizó.
+
+\subsection{Representación geométrica de la mano}
+Cada punto manual se representa como $p_i = (x_i, y_i, z_i)$, donde $i = 0$ identifica la muñeca. Los puntos describen la estructura de la postura; las imágenes conservan su apariencia. La representación utilizada por los clasificadores resume esa estructura mediante 15 ángulos y una orientación. Así, cada ejemplo consta de 16 números y una etiqueta.
+
+Los ángulos se calculan en los índices $\{1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19\}$. Para las bases de los dedos, excepto el pulgar, el punto de referencia anterior es la muñeca. En los demás casos se utiliza el punto anterior del mismo dedo. Se forman dos vectores que parten de la articulación evaluada y se obtiene su ángulo interior mediante la ley de cosenos:
+\begin{equation}
+\theta_i = \frac{180}{\pi}\arccos\!\left(\frac{b_i^2 + c_i^2 - a_i^2}{2b_ic_i}\right),
+\end{equation}
+\noindent donde $b_i$ y $c_i$ son las distancias desde la articulación a sus dos puntos de referencia, y $a_i$ es la distancia entre ellos. El cálculo utiliza las coordenadas tridimensionales proporcionadas por el detector. Los ángulos se redondean al entero más cercano con la convención de empate al par.
+
+La orientación se define desde la muñeca hacia la base del dedo medio:
+\begin{equation}
+\varphi = \frac{180}{\pi}\operatorname{atan2}(y_0 - y_9,\; x_9 - x_0).
+\end{equation}
+\noindent Si $\varphi$ es negativo, se suma 360. La orientación no se redondea. Los ángulos articulares toman valores de 0 a 180 grados y la orientación pertenece al intervalo $[0, 360)$. El uso de diferencias reduce la dependencia de la posición absoluta; sin embargo, el detector, la proporción de la imagen y la interpretación de la profundidad pueden modificar las características.
+
+El esquema histórico asigna cero cuando el argumento del arcocoseno no está estrictamente entre $-1$ y 1. Si alguna distancia impide producir las 16 características, la aplicación descarta el cuadro. Esta convención conserva compatibilidad, pero requiere revisión para configuraciones degeneradas. Asimismo, representar la orientación con un solo número produce discontinuidad entre 359 y 0 grados. No se modificó esa codificación durante la comparación para conservar la misma entrada en todos los modelos.
+
+\subsection{Fundamento de los algoritmos comparados}
+\subsubsection{Árbol de decisión}
+Un árbol divide recursivamente los registros según umbrales de sus características hasta llegar a hojas que asignan una clase. Quinlan (1986) explica la inducción de árboles a partir de ejemplos mediante ID3; ese antecedente fundamenta la familia, pero el árbol de este estudio utiliza impureza Gini, no ID3. La impureza de un nodo se expresa como $G = 1 - \sum_k p_k^2$, donde $p_k$ es la proporción de una clase. Se seleccionan divisiones que reduzcan dicha mezcla. Un árbol facilita la interpretación del recorrido y tiene inferencia rápida, aunque puede ajustarse excesivamente a los datos.
+
+\subsubsection{Extra Trees}
+Extra Trees construye un conjunto de árboles con aleatorización de atributos y umbrales de corte. La propuesta de Geurts et al. (2006) busca reducir la dependencia entre árboles mediante divisiones fuertemente aleatorias. En cada nodo se comparan cortes candidatos por la reducción de impureza. En la configuración evaluada, cada árbol usa todos los registros de entrenamiento sin remuestreo bootstrap. Sus distribuciones de clase se promedian y se elige la clase de mayor valor. El modelo se incluye como una alternativa entre seis; su selección se realiza después de observar los resultados.
+
+\subsubsection{K vecinos más cercanos}
+KNN conserva los ejemplos y clasifica una consulta a partir de los vecinos más próximos. La regla de vecino cercano se fundamenta en el trabajo de Cover y Hart (1967). En esta evaluación se emplean cinco vecinos y distancia euclídea. Se estandarizan las características utilizando únicamente los datos de entrenamiento: a cada atributo se le resta su media y se divide por su desviación estándar. Así se reduce el efecto de escalas diferentes. El método evita construir un árbol, pero debe comparar la consulta con ejemplos almacenados.
+
+\subsubsection{Regresión logística}
+La regresión logística aprende puntuaciones lineales por clase y las transforma en probabilidades relativas mediante la función softmax. Se selecciona la clase de mayor probabilidad. La regularización restringe los coeficientes y puede reducir inestabilidad; le Cessie y van Houwelingen (1992) estudian este principio en regresión logística binaria. El antecedente se utiliza para fundamentar la penalización, no para atribuir a ese artículo la configuración multiclase del presente estudio. El modelo permite evaluar si las características separan las clases mediante fronteras relativamente sencillas.
+
+\subsubsection{Random Forest}
+Random Forest combina árboles ajustados sobre muestras bootstrap y selecciona subconjuntos aleatorios de atributos en cada división. Breiman (2001) relaciona el desempeño del ensamble con la fuerza de los árboles y su correlación. A diferencia de los umbrales aleatorios de Extra Trees, los árboles de Random Forest buscan cortes favorables entre los valores disponibles. Ambos ensambles agregan distribuciones de clase:
+\begin{equation}
+\hat{P}(y = k \mid x) = \frac{1}{T}\sum_{t=1}^{T} P_t(y = k \mid x).
+\end{equation}
+\noindent En ambos casos se utilizan 100 árboles. Esta equivalencia facilita contrastar sus estrategias de aleatorización sin variar el tamaño del ensamble.
+
+\subsubsection{Máquina de vectores de soporte radial}
+SVM busca fronteras con margen amplio; su fundamento se encuentra en Cortes y Vapnik (1995). El kernel radial permite establecer relaciones no lineales entre ejemplos: $K(x, x') = \exp(-\gamma\lVert x - x'\rVert^2)$. El parámetro $C$ regula el compromiso entre margen y errores, y $\gamma$ controla el alcance de la similitud. Las características se estandarizan dentro de cada conjunto de entrenamiento. No se activa la estimación adicional de probabilidades, por lo que sus puntuaciones no se interpretan como confianza calibrada.
+
+\subsection{Estrategia de entrenamiento y buenas prácticas}
+Se utiliza una partición aleatoria estratificada 80/20 con semilla 42. El entrenamiento contiene 80 registros por clase y la prueba, 20. Dentro del entrenamiento se realiza validación cruzada estratificada de cinco particiones: cada ajuste utiliza 1600 registros y valida con 400. Las transformaciones de escala se ajustan dentro de cada partición, evitando utilizar información de validación o prueba. Varma y Simon (2006) advierten el sesgo que puede aparecer cuando se utiliza el mismo proceso de validación para seleccionar modelos y estimar su error.
+
+No se optimizan hiperparámetros utilizando la prueba reservada. Se comparan configuraciones fijadas antes de medir sus resultados. La selección final a partir de la tabla de prueba sigue siendo una decisión sobre ese conjunto: se requeriría otro conjunto externo para confirmar el desempeño del ganador seleccionado.
+
+Como análisis de sensibilidad se mantiene el orden de cada clase, se entrena con sus primeros 80 registros y se reservan sus últimos 20. Este procedimiento permite observar cambios asociados a otra separación, pero no constituye una prueba temporal o por personas, ya que no existen metadatos que lo acrediten.
+
+\begin{table}[!htbp]
+\caption{Configuraciones utilizadas en la comparación}\label{tab:config}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
+\toprule\headrow
+\textbf{Modelo} & \textbf{Configuración principal}\\\midrule
+Árbol de decisión & Gini, sin límite de profundidad.\\
+\best Extra Trees & 100 árboles; cuatro atributos candidatos por nodo; sin bootstrap.\\
+KNN & Cinco vecinos; distancia euclídea; estandarización.\\
+Regresión logística & Regularización $C = 1$; máximo 3000 iteraciones; estandarización.\\
+Random Forest & 100 árboles; cuatro atributos candidatos por nodo; bootstrap.\\
+SVM radial & $C = 1$; $\gamma$ calculado según escala y varianza del entrenamiento; estandarización.\\\bottomrule
+\end{tabularx}
+\nota{Los parámetros estocásticos pertinentes usan semilla 42. Los cuatro atributos corresponden a la raíz cuadrada de las 16 entradas. No se afirma que las configuraciones sean óptimas para cada familia. La fila resaltada corresponde al modelo seleccionado.}
+\end{table}
+
+Se utiliza Python con scikit-learn para los clasificadores y bibliotecas numéricas para los cálculos. Los ajustes se ejecutan en CPU, con un hilo por estimador y límites equivalentes para las operaciones numéricas. No se entrenan redes profundas ni se alquila una GPU. La función de estas herramientas es construir modelos comparables y registrar predicciones reproducibles; su denominación no sustituye la explicación de sus reglas de aprendizaje.
+
+\subsection{Métricas e instrumentos de evaluación}
+La exactitud es la proporción de predicciones correctas. Para cada clase, la precisión es $TP/(TP + FP)$ y la sensibilidad es $TP/(TP + FN)$; F1 es su media armónica. Las medidas macro promedian por igual las 25 clases. Al existir 20 ejemplos de prueba por clase, sensibilidad macro y exactitud coinciden. La matriz de confusión identifica qué etiquetas se confunden y permite interpretar los errores del modelo.
+
+Se calcula MCC en su formulación multiclase como indicador adicional de concordancia. Chicco y Jurman (2020) muestran ventajas del MCC frente a utilizar solo exactitud o F1 en clasificación binaria; este antecedente respalda diversificar indicadores, aunque no implica trasladar todas sus conclusiones directamente a 25 clases.
+
+Se mide el tiempo de entrenamiento sobre 2000 registros. Para inferencia se realiza calentamiento y se promedian diez lotes de 500 registros; el tiempo total se divide por el número de ejemplos. La medida representa coste del clasificador por registro en lote. No incluye captura, detección de puntos, interfaz, estabilización ni voz; por tanto, no es la latencia completa de la aplicación ni una medición de cuadros por segundo.
+
+\subsection{Aplicación web, móvil y estabilización}
+El prototipo utiliza los puntos de una mano para generar las características y obtener una letra. Una ventana temporal de ocho predicciones confirma una clase cuando reúne al menos seis votos y confianza media de 0,45. Cuando no se detecta una mano se restablece el historial. Una letra confirmada se añade al cambiar respecto de la última emitida; retirar la mano permite repetirla. El espacio separa palabras y el mensaje puede editarse, copiarse y reproducirse mediante las voces del dispositivo.
+
+El esquema de 16 entradas y 25 etiquetas permite exportar un clasificador compacto para su lectura en web y Android. Se verificó que el lector web reprodujera las etiquetas y probabilidades de Python en 400 vectores sintéticos, con tolerancia de $10^{-6}$ en probabilidades. Esta prueba verifica equivalencia del lector, no reconocimiento de 400 imágenes ni desempeño con personas. Las versiones publicadas de la aplicación conservan un modelo anterior; el clasificador seleccionado por la comparación permanece como artefacto independiente pendiente de integración y validación de cámara. La interfaz móvil, inicialmente diseñada en Figma con tres vistas (Traducir, Alfabeto y Texto a señas), se amplió en la aplicación LSP Móvil que se describe a continuación. La vista Texto a señas permite recorrer las letras de un texto mediante señas del alfabeto; se trata de deletreo dactilológico y no de traducción gramatical de frases.
+
+\subsection{Arquitectura de la aplicación móvil LSP Móvil}
+LSP Móvil (paquete \texttt{pe.uncp.senas}, versión 2.0.0) es una aplicación nativa para Android 8.0 o superior escrita en Kotlin. La interfaz se construye con Jetpack Compose y Material 3, y el código se organiza en capas con responsabilidades separadas, siguiendo el patrón de vista, modelo de vista y repositorios recomendado para Android (Google, s.~f.-a). La Figura~\ref{fig:arquitectura} resume esas capas y el recorrido de un cuadro de la cámara hasta convertirse en una letra.
+
+\begin{figure}[!htbp]
+\caption{Arquitectura en capas de la aplicación LSP Móvil}\label{fig:arquitectura}
+\centering
+\begin{tikzpicture}[node distance=0.3cm,
+  box/.style={layer=#1, text width=9.4cm, minimum height=1.0cm}]
+\node[box=appviolet] (ui) {\textbf{Presentación} · Jetpack Compose + Material 3\\[1pt]{\footnotesize Bienvenida · Acceso · Traducir · Práctica · Frases · Progreso · Perfil y ajustes · tema claro y oscuro}};
+\node[box=appindigo, below=of ui] (vm) {\textbf{Estado} · modelo de vista del traductor y estado de cada pantalla};
+\node[box=appteal, below=of vm] (dom) {\textbf{Dominio} · racha diaria · dominio por letra · lecciones y niveles · frases rápidas};
+\node[box=uncpgreen, below=of dom] (data) {\textbf{Datos locales} · repositorios de acceso, historial y práctica\\[1pt]{\footnotesize Room (5 tablas) · DataStore (preferencias y sesión) · contraseñas con PBKDF2}};
+\node[layer=appamber, text width=2.9cm, anchor=north west] (ml) at ([xshift=0.45cm]ui.north east) {\textbf{Traductor sin conexión}\\[3pt]
+{\footnotesize CameraX\\$\downarrow$\\MediaPipe\\21 puntos\\$\downarrow$\\16 características\\$\downarrow$\\Extra Trees\\100 árboles\\$\downarrow$\\Estabilizador\\8 cuadros}};
+\node[layer=uncpgold, text width=13.15cm, minimum height=0.9cm, anchor=north west] (nat) at ([yshift=-0.4cm]data.south west) {\textbf{Servicios del teléfono} · voz (TTS) · vibración · recordatorios con WorkManager · notificaciones · compartir};
+\draw[flow] (ui) -- (vm); \draw[flow] (vm) -- (dom); \draw[flow] (dom) -- (data);
+\draw[flow] (ml.west |- vm.east) -- (vm.east);
+\draw[flow] (data.south) -- (data.south |- nat.north);
+\end{tikzpicture}
+\nota{Elaboración propia a partir del código fuente de la aplicación. Las flechas indican dependencia: cada capa usa la inferior. El traductor sin conexión se conserva sin cambios respecto de la versión original y procesa los cuadros dentro del teléfono.}
+\end{figure}
+
+El traductor original se integra sin modificar su lógica: \texttt{HandTracker} recibe los cuadros de CameraX, MediaPipe obtiene los 21 puntos (Lugaresi et al., 2019; Google, s.~f.-d), \texttt{HandFeatures} calcula las 16 características, \texttt{ExtraTreesModel} lee el clasificador exportado y \texttt{SignStabilizer} confirma la letra. La Tabla~\ref{tab:tecnologias} detalla las tecnologías empleadas en cada capa.
+
+\begin{table}[!htbp]
+\caption{Tecnologías empleadas en la aplicación LSP Móvil}\label{tab:tecnologias}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
+\toprule\headrow
+\textbf{Capa o función} & \textbf{Tecnología y uso}\\\midrule
+Lenguaje y compilación & Kotlin 2.2, Gradle, KSP; Android mínimo 8.0 (API 26) y objetivo API 36.\\
+Interfaz & Jetpack Compose, Material 3 y Navigation; tipografía Plus Jakarta Sans y paleta violeta, índigo, turquesa y ámbar.\\
+Cámara y reconocimiento & CameraX, MediaPipe Hand Landmarker y clasificador Extra Trees exportado en binario.\\
+Persistencia & Room para usuarios, historial, sesiones, dominio por letra y actividad diaria; DataStore para preferencias y sesión activa (Google, s.~f.-b).\\
+Seguridad & PBKDF2 con HMAC-SHA256, 100\,000 iteraciones y sal aleatoria de 16 bytes por usuario (Turan et al., 2010).\\
+Servicios nativos & TextToSpeech, vibración háptica, WorkManager con notificaciones diarias (Google, s.~f.-c) y compartir con otras aplicaciones.\\
+Pruebas & JUnit 4, Robolectric y pruebas de interfaz de Compose en pantallas de 360 × 800 dp.\\\bottomrule
+\end{tabularx}
+\nota{Elaboración propia a partir de la configuración de compilación del proyecto.}
+\end{table}
+
+\subsection{Flujo de navegación}
+Al abrir la aplicación por primera vez se muestra una bienvenida de tres pasos; después se solicita iniciar sesión o crear una cuenta. Con la sesión activa, la aplicación presenta cinco pestañas inferiores y, dentro de algunas, sub-pestañas desplazables. La Figura~\ref{fig:navegacion} representa ese recorrido.
+
+\begin{figure}[!htbp]
+\caption{Flujo de navegación de la aplicación}\label{fig:navegacion}
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.55cm]
+\node[chip=uncpgreen, minimum width=2.2cm] (start) {Abrir la\\aplicación};
+\node[chip=appviolet, minimum width=2.4cm, right=1.5cm of start] (onb) {Bienvenida\\3 pasos};
+\node[chip=appindigo, minimum width=2.2cm, right=of onb] (login) {Iniciar sesión\\DNI + contraseña};
+\node[chip=appindigo, minimum width=2.2cm, right=of login] (reg) {Crear cuenta\\nombre y DNI};
+\draw[flow] (start) -- node[below, font=\scriptsize, color=muted]{primera vez} (onb);
+\draw[flow] (onb) -- (login);
+\draw[flow, <->] (login) -- (reg);
+\node[draw=uncpgold, fill=goldlight, rounded corners=5pt, line width=0.9pt, minimum width=14cm, minimum height=0.8cm, below=0.9cm of $(onb.south)!0.5!(login.south)$, font=\small\bfseries] (main) {Aplicación principal · cinco pestañas inferiores};
+\draw[flow] (login.south) -- node[right, font=\scriptsize, color=muted]{sesión válida} (login.south |- main.north);
+\draw[flow] (start.south) -- node[left, font=\scriptsize, color=muted, align=right]{sesión\\guardada} (start.south |- main.north);
+\foreach \n/\t/\s/\c [count=\i] in {
+  tr/Traducir/cámara · frase · voz/appamber,
+  pr/Práctica/lecciones y retos\\alfabeto LSP/appviolet,
+  fr/Frases/historial · favoritas\\texto a señas/appteal,
+  pg/Progreso/dominio · precisión\\racha · actividad/uncpgreen,
+  pf/Perfil/mi perfil\\ajustes/appindigo} {
+  \node[chip=\c, minimum width=2.55cm, minimum height=1.35cm, text width=2.4cm] at ($(main.south west)+(1.4cm+2.8cm*\i-2.8cm,-1.25cm)$) (\n) {\textbf{\t}\\[1pt]{\scriptsize\color{muted}\s}};
+  \draw[flow] (\n.north |- main.south) -- (\n.north);
+}
+\end{tikzpicture}
+\nota{Elaboración propia. Si existe una sesión guardada en el teléfono, la aplicación entra directamente a las pestañas. Desde Frases se puede abrir cualquier frase en Texto a señas con un toque.}
+\end{figure}
+
+\subsection{Módulos funcionales incorporados}
+La aplicación se amplió con cinco módulos además del traductor. La Tabla~\ref{tab:modulos} los resume y las secciones siguientes describen su funcionamiento; las pantallas correspondientes se presentan en el anexo.
+
+\begin{table}[!htbp]
+\caption{Módulos incorporados a la aplicación móvil}\label{tab:modulos}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.5cm} X@{}}
+\toprule\headrow
+\textbf{Módulo} & \textbf{Funciones principales}\\\midrule
+{\color{appviolet}■} Bienvenida, acceso y perfil & Bienvenida en tres pasos; registro e inicio de sesión con DNI y contraseña; bloqueo temporal tras cinco intentos fallidos; perfil con nombre editable, nivel, experiencia (XP) y racha diaria.\\
+{\color{appindigo}■} Práctica y retos & Cinco lecciones por grupos de letras con la cámara; reto contrarreloj de 60 segundos con combos; puntaje, precisión y dominio por letra guardados en Room; guía del alfabeto.\\
+{\color{appteal}■} Historial y frases & Traducciones recientes con buscador y favoritas; diez frases frecuentes; reproducción en voz o en señas con un toque; compartir con otras aplicaciones.\\
+{\color{uncpgreen}■} Panel de progreso & Letras dominadas de 24, precisión promedio, racha actual y máxima, mejor reto, gráfico de anillo, barras de siete días y cuadrícula de dominio.\\
+{\color{appamber}■} Ajustes nativos & Tema claro, oscuro o del sistema; velocidad y tono de voz; vibración al reconocer una letra; recordatorio diario con hora configurable y notificación de prueba.\\\bottomrule
+\end{tabularx}
+\nota{Elaboración propia. Todos los módulos funcionan sin conexión a internet y guardan los datos solo en el teléfono.}
+\end{table}
+
+\subsubsection{Bienvenida, autenticación con DNI y perfil}
+La bienvenida explica en tres pasos el traductor, la práctica y el seguimiento del progreso, y se muestra una sola vez. El registro solicita nombre completo, DNI y contraseña; el DNI debe tener exactamente ocho dígitos y no puede repetirse, y la contraseña requiere al menos seis caracteres y su confirmación. El inicio de sesión utiliza el mismo DNI y contraseña. La autenticación es local: la aplicación no envía datos a un servidor.
+
+El perfil muestra un avatar con las iniciales, el DNI, la fecha de registro, el nivel y la experiencia acumulada. Los niveles avanzan desde Principiante (0 XP) hasta Maestro LSP (2200 XP) pasando por Aprendiz LSP, Explorador, Practicante y Comunicador. La racha diaria cuenta los días calendario consecutivos en los que el usuario guarda una traducción o completa una práctica; si aún no practicó hoy, la racha se conserva cuando el día anterior tuvo actividad.
+
+\subsubsection{Modo práctica y retos}
+La práctica reutiliza el reconocedor en vivo. Las 24 letras estáticas se reparten en cinco lecciones de dificultad creciente: vocales (A, E, I, O, U), primeras consonantes (B, C, D, F, G), consonantes medias I (H, K, L, M, N), consonantes medias II (P, Q, R, S, T) y cierre del alfabeto (V, W, X, Y), con recompensas de 50 a 80 XP. En cada paso se pide una letra, se ofrece la imagen de la seña como pista opcional y una barra indica la estabilidad del reconocimiento; al confirmar la letra correcta, la aplicación vibra, pronuncia la letra y avanza.
+
+El reto contrarreloj presenta letras aleatorias durante 60 segundos. Cada acierto suma $100 + 20(c - 1)$ puntos, donde $c$ es el número de aciertos consecutivos, y al terminar se muestra un resumen con puntaje, precisión y experiencia ganada. Cada intento actualiza en Room los aciertos y la confianza media por letra. Una letra se considera dominada cuando acumula al menos tres aciertos con precisión mínima de 75~\%. La pestaña Alfabeto LSP reúne la guía visual de las 27 letras, de las cuales J, Ñ y Z se marcan como señas con movimiento.
+
+\subsubsection{Historial y frases favoritas}
+En la pantalla Traducir, las letras confirmadas pueden acumularse en una frase que se escucha, se guarda en el historial, se marca como favorita o se comparte. La pestaña Frases muestra el historial con un buscador que filtra mientras se escribe, un filtro de favoritas y el origen de cada frase (cámara, texto a señas o frase rápida). Diez frases frecuentes, como «Hola», «Gracias» o «Por favor», están disponibles desde el primer uso. Cada frase ofrece tres acciones de un toque: reproducir en voz, abrirla en Texto a señas o compartirla con otras aplicaciones mediante el menú del sistema.
+
+\subsubsection{Panel de progreso}
+El panel reúne cuatro indicadores: letras dominadas de 24, precisión promedio, racha diaria con su máximo y mejor puntaje del reto contrarreloj. Para evitar repetir un mismo tipo de gráfico se combinan un anillo animado con la proporción de letras dominadas, en progreso y por practicar; barras verticales con la actividad de los últimos siete días; una cuadrícula de las 24 letras coloreada según su estado, que muestra su precisión al tocarla; y la lista de sesiones recientes. Los valores se recalculan automáticamente cuando cambian los datos de Room.
+
+\subsubsection{Ajustes y funciones nativas}
+Los ajustes permiten elegir tema claro, oscuro o del sistema sin perder la paleta de la aplicación; regular la velocidad y el tono de la voz entre 0,5× y 2,0× con un botón de prueba; activar la vibración al reconocer una letra o acertar en la práctica; y programar un recordatorio diario. El recordatorio se agenda con WorkManager cada 24 horas a la hora elegida, usa un canal de notificaciones propio y solicita el permiso de notificaciones en Android 13 o superior. Todas las preferencias se guardan con DataStore y se aplican de inmediato.
+
+\subsection{Persistencia local y modelo de datos}
+La base de datos Room contiene cinco tablas relacionadas por el identificador del usuario (Figura~\ref{fig:datos}). Gracias a esa clave, cada persona que inicia sesión en el mismo teléfono ve únicamente su historial, sus sesiones y su progreso. DataStore guarda aparte la sesión activa, el estado de la bienvenida y los ajustes.
+
+\begin{figure}[!htbp]
+\caption{Modelo de datos local de la aplicación (Room)}\label{fig:datos}
+\centering
+\begin{tikzpicture}[
+  ent/.style={rectangle split, rectangle split parts=2, draw=#1!80!black, line width=0.8pt, rounded corners=3pt,
+    rectangle split part fill={#1!85, white}, font=\footnotesize, execute at begin node={\setstretch{1}}, align=left, text width=5.6cm, inner sep=4pt},
+  rel/.style={line width=0.8pt, color=muted}]
+\node[ent=uncpgreen, text width=4.2cm] (u) at (0,0) {\textcolor{white}{\textbf{users} · usuarios}\nodepart{two}id (PK)\\dni (único, 8 dígitos)\\fullName\\passwordHash, passwordSalt\\totalXp\\failedAttempts, lockedUntilMs\\createdAtMs};
+\node[ent=appteal, anchor=west] (h) at (6.2,3.0) {\textcolor{white}{\textbf{translation\_history} · historial}\nodepart{two}id (PK), userId (FK)\\text, source, isFavorite, createdAtMs};
+\node[ent=appviolet, anchor=west] (s) at (6.2,1.0) {\textcolor{white}{\textbf{practice\_sessions} · sesiones}\nodepart{two}id (PK), userId (FK), mode, lessonTitle\\score, correctCount, totalCount\\accuracy, xpEarned, durationSeconds};
+\node[ent=appindigo, anchor=west] (m) at (6.2,-1.1) {\textcolor{white}{\textbf{letter\_mastery} · dominio por letra}\nodepart{two}userId + letter (PK)\\attempts, corrects, totalConfidence};
+\node[ent=appamber, anchor=west] (a) at (6.2,-2.9) {\textbf{activity\_days} · actividad diaria\nodepart{two}userId + epochDay (PK)\\actionsCount, xpEarned};
+\draw[rel] (u.east) -- (4.6,0);
+\draw[rel] (4.6,3.0) -- (4.6,-2.9);
+\foreach \t in {h,s,m,a} { \draw[rel] (4.6,0 |- \t.west) -- node[above, font=\scriptsize, pos=0.5]{1 : N} (\t.west); }
+\end{tikzpicture}
+\nota{Elaboración propia. PK: clave primaria; FK: identificador del usuario propietario. \texttt{letter\_mastery} y \texttt{activity\_days} pertenecen al usuario y se actualizan con cada práctica o traducción guardada; la racha diaria se calcula a partir de \texttt{activity\_days}.}
+\end{figure}
+
+\subsection{Seguridad de la autenticación}
+Las contraseñas nunca se guardan en texto plano. Para cada usuario se genera una sal aleatoria de 16 bytes y se deriva una clave de 256 bits con PBKDF2 y HMAC-SHA256 en 100\,000 iteraciones, siguiendo la recomendación de NIST para claves derivadas de contraseñas (Turan et al., 2010); en el ingreso se repite el cálculo y se compara el resultado en tiempo constante. Tras cinco intentos fallidos consecutivos la cuenta se bloquea durante 30 segundos, lo que dificulta probar contraseñas por fuerza bruta. Al cerrar sesión se borra la sesión activa y la frase en construcción, de modo que la siguiente persona no ve datos ajenos.
+
+\subsection{Estrategia de verificación del software}
+La aplicación se verifica con pruebas automatizadas que se ejecutan en la computadora de desarrollo con JUnit y Robolectric. Las pruebas de paridad comprueban que la lectura del modelo en Android produzca las mismas letras que el modelo original; las de seguridad validan el formato del DNI, los duplicados, la sal única y el bloqueo; las de dominio verifican la racha, el criterio de dominio, la cobertura de las 24 letras en las lecciones y el cálculo del primer recordatorio; las de repositorio recorren el guardado y la búsqueda en Room; y las de interfaz renderizan pantallas en un teléfono de 360 × 800 dp para confirmar que los controles quedan visibles y accesibles. Además, la compilación de publicación ejecuta el análisis de Android Lint antes de generar el instalable.
+\newpage
+
+% =====================================================================
+% RESULTADOS
+% =====================================================================
+\section{Resultados}
+\subsection{Desempeño sobre los registros reservados}
+La Tabla~\ref{tab:prueba} presenta los seis algoritmos bajo la partición aleatoria común. Extra Trees alcanza 489 aciertos en 500 registros, seguido por Random Forest y SVM con 484. La regresión logística obtiene 483, KNN 481 y el árbol de decisión 467. Las diferencias se refieren a este conjunto y no demuestran superioridad universal.
+
+\begin{table}[!htbp]
+\caption{Clasificación de los 500 registros de prueba}\label{tab:prueba}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}X rrrr@{}}
+\toprule\headrow
+\textbf{Modelo} & \textbf{Exactitud} & \textbf{Precisión} & \textbf{F1 macro} & \textbf{MCC}\\\midrule
+Árbol de decisión & 93,40 & 93,65 & 93,36 & 0,9314\\
+\best Extra Trees & \textbf{97,80} & \textbf{98,06} & \textbf{97,78} & \textbf{0,9772}\\
+KNN & 96,20 & 96,44 & 96,17 & 0,9605\\
+Regresión logística & 96,60 & 97,15 & 96,53 & 0,9649\\
+Random Forest & 96,80 & 97,06 & 96,70 & 0,9668\\
+SVM radial & 96,80 & 97,16 & 96,79 & 0,9668\\\bottomrule
+\end{tabularx}
+\nota{Exactitud, precisión macro y F1 macro se expresan en porcentaje. MCC es adimensional. La sensibilidad macro coincide con la exactitud porque el conjunto es balanceado. Datos del experimento realizado el 13 de octubre de 2026.}
+\end{table}
+
+Extra Trees presenta el mayor F1 macro y MCC observados, por lo que su ventaja no depende únicamente de la exactitud agregada. La Figura~\ref{fig:mapa} permite comparar de un vistazo las cuatro métricas: la fila de Extra Trees es la más intensa en todas ellas. La precisión macro de 98,06~\% indica un promedio favorable entre clases, pero no significa que toda predicción individual tenga esa probabilidad de acierto. Las once equivocaciones siguen siendo relevantes para la composición de mensajes: una sustitución puede alterar una palabra aunque la tasa global sea alta.
+
+\begin{figure}[!htbp]
+\caption{Mapa de calor de las métricas sobre los registros de prueba}\label{fig:mapa}
+\centering
+\includegraphics[width=0.92\textwidth]{graficos/fig-mapa-metricas.pdf}
+\nota{Elaboración propia a partir de la Tabla~\ref{tab:prueba}. El color más intenso indica mejor desempeño; MCC se multiplica por 100 para compartir la escala con las demás métricas.}
+\end{figure}
+
+\subsection{Validación cruzada y sensibilidad al orden}
+\begin{table}[!htbp]
+\caption{Validación interna y prueba con orden conservado}\label{tab:cv}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}X rrr@{}}
+\toprule\headrow
+\textbf{Modelo} & \textbf{CV: media} & \textbf{CV: DE} & \textbf{Orden}\\\midrule
+Árbol de decisión & 94,60 & 0,88 & 88,40\\
+\best Extra Trees & \textbf{97,65} & \textbf{0,34} & \textbf{96,20}\\
+KNN & 95,90 & 0,42 & 93,80\\
+Regresión logística & 95,60 & 1,05 & 93,00\\
+Random Forest & 97,20 & 0,45 & 95,20\\
+SVM radial & 96,25 & 0,64 & 95,00\\\bottomrule
+\end{tabularx}
+\nota{CV corresponde a cinco particiones dentro del entrenamiento. Las medias y la prueba por orden se expresan en porcentaje; DE, en puntos porcentuales. La prueba por orden reserva los últimos 20 registros de cada clase.}
+\end{table}
+
+La mayor exactitud media de validación cruzada corresponde a Extra Trees, con 97,65~\% y desviación de 0,34 puntos porcentuales, la menor dispersión entre los seis modelos (Figura~\ref{fig:cv}). En la prueba por orden todos los modelos disminuyen su exactitud. Extra Trees conserva el valor más alto, 96,20~\%, con una reducción de 1,60 puntos respecto de la prueba aleatoria. El árbol individual disminuye 5,00 puntos. La Figura~\ref{fig:separacion} permite observar que la separación de datos modifica el resultado aun cuando se conservan las mismas clases y el tamaño de prueba.
+
+\begin{figure}[!htbp]
+\caption{Exactitud media y desviación en la validación cruzada de cinco particiones}\label{fig:cv}
+\centering
+\includegraphics[width=0.9\textwidth]{graficos/fig-validacion-cruzada.pdf}
+\nota{Elaboración propia a partir de la Tabla~\ref{tab:cv}. El punto indica la media y la barra abarca una desviación estándar a cada lado.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\caption{Exactitud según el criterio de separación de los registros}\label{fig:separacion}
+\centering
+\includegraphics[width=0.92\textwidth]{graficos/fig-exactitud-separacion.pdf}
+\nota{Elaboración propia a partir de las predicciones experimentales. Ambas pruebas contienen 500 registros. El eje vertical comienza en 80~\% para mostrar las diferencias; no existe separación verificada por participantes.}
+\end{figure}
+
+La variación es compatible con sensibilidad a la organización de los registros, pero no permite atribuir una causa a cambios de sesión, iluminación o persona. Para Extra Trees se obtuvo un intervalo percentil bootstrap del 95~\% entre 96,40~\% y 99,00~\%, con 10\,000 remuestreos de los resultados individuales. Su interpretación supone unidades intercambiables; si existen capturas correlacionadas, el intervalo puede subestimar la incertidumbre. No se realizó una prueba de superioridad estadística entre pares de algoritmos.
+
+\subsection{Coste computacional observado}
+\begin{table}[!htbp]
+\caption{Tiempos de ajuste e inferencia del clasificador}\label{tab:coste}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}X rr@{}}
+\toprule\headrow
+\textbf{Modelo} & \textbf{Ajuste (s)} & \textbf{Inferencia (ms/registro)}\\\midrule
+Árbol de decisión & 0,048 & 0,0009\\
+\best Extra Trees & 3,417 & 0,5102\\
+KNN & 0,009 & 0,0327\\
+Regresión logística & 0,143 & 0,0015\\
+Random Forest & 0,976 & 0,0964\\
+SVM radial & 0,077 & 0,0972\\\bottomrule
+\end{tabularx}
+\nota{Mediciones en CPU compartida, con un hilo por estimador. El ajuste utiliza 2000 registros; la inferencia se promedia por registro en lotes. No equivale al tiempo de reconocimiento completo de cámara.}
+\end{table}
+
+Extra Trees obtiene la mayor exactitud, pero también el mayor tiempo de inferencia observado. Random Forest reduce ese coste con una diferencia de un punto porcentual en exactitud. La regresión logística y el árbol individual tienen costes muy bajos, aunque sacrifican desempeño. La Figura~\ref{fig:coste} muestra este compromiso: los modelos más exactos se ubican a la derecha, con mayor coste por registro. La elección de implementación debe considerar presupuesto de latencia y errores de reconocimiento; el clasificador más preciso en esta tabla no es automáticamente la alternativa más rápida en cualquier dispositivo. Aun así, 0,51 ms por registro es muy inferior al intervalo entre cuadros de una cámara a 30 cuadros por segundo (33 ms), por lo que el clasificador no limita el uso en tiempo real.
+
+\begin{figure}[!htbp]
+\caption{Compromiso entre exactitud y coste de inferencia}\label{fig:coste}
+\centering
+\includegraphics[width=0.92\textwidth]{graficos/fig-coste-exactitud.pdf}
+\nota{Elaboración propia a partir de las Tablas~\ref{tab:prueba} y~\ref{tab:coste}. El eje horizontal usa escala logarítmica.}
+\end{figure}
+
+\subsection{Verificación de la aplicación móvil}
+La suite automatizada de la aplicación contiene 28 pruebas en ocho grupos y todas se aprueban sin fallos (Figura~\ref{fig:pruebas}). La compilación genera un instalable de publicación de 49,9 MB que incluye el modelo de MediaPipe, el clasificador Extra Trees, las 27 imágenes del alfabeto y los permisos de cámara, vibración y notificaciones; la revisión del instalable confirmó la presencia de esos recursos. Las pruebas de paridad siguen aprobándose, lo que confirma que la ampliación no alteró las predicciones del traductor.
+
+\begin{figure}[!htbp]
+\caption{Pruebas automatizadas de la aplicación por grupo}\label{fig:pruebas}
+\centering
+\includegraphics[width=0.92\textwidth]{graficos/fig-pruebas.pdf}
+\nota{Elaboración propia a partir del código de pruebas del proyecto. Colores: verde, traductor; ámbar, autenticación; turquesa, lógica de progreso; índigo, base de datos; violeta, interfaz. Todas las pruebas se ejecutaron con resultado satisfactorio en diciembre de 2026.}
+\end{figure}
+
+La aplicación suma 6254 líneas de código Kotlin. Dos tercios corresponden a la interfaz, lo que refleja el peso de las nuevas pantallas, mientras que el traductor original representa una parte pequeña y estable del total (Figura~\ref{fig:codigo}). La Tabla~\ref{tab:apk} resume las características del instalable obtenido.
+
+\begin{figure}[!htbp]
+\caption{Distribución del código fuente por capa}\label{fig:codigo}
+\centering
+\includegraphics[width=0.9\textwidth]{graficos/fig-codigo-capas.pdf}
+\nota{Elaboración propia. Líneas de los archivos Kotlin de la aplicación, sin contar pruebas ni recursos.}
+\end{figure}
+
+\begin{table}[!htbp]
+\caption{Características del instalable de la aplicación}\label{tab:apk}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
+\toprule\headrow
+\textbf{Característica} & \textbf{Valor}\\\midrule
+Paquete y versión & \texttt{pe.uncp.senas}, versión 2.0.0 (código 3)\\
+Compatibilidad & Android 8.0 (API 26) o superior; compilada para API 36\\
+Tamaño del instalable & 49,9 MB (versión de publicación)\\
+Recursos incluidos & Modelo MediaPipe de mano, clasificador Extra Trees y 27 imágenes de señas\\
+Permisos & Cámara, vibración y notificaciones\\
+Funcionamiento & Completo sin conexión; datos guardados solo en el teléfono\\
+Pruebas & 28 pruebas automatizadas aprobadas; análisis Lint de publicación sin errores\\\bottomrule
+\end{tabularx}
+\nota{Elaboración propia a partir de la compilación del 2 de diciembre de 2026.}
+\end{table}
+
+\subsection{Discusión con investigaciones relacionadas}
+El resultado de 97,80~\% de Extra Trees se interpreta como evidencia de que la representación angular separa adecuadamente una parte importante de las clases del conjunto. Geurts et al. (2006) explican la utilidad de aleatorizar cortes para construir ensambles, mientras Breiman (2001) fundamenta la combinación de árboles con variabilidad entre miembros. La concordancia conceptual ayuda a interpretar el buen desempeño de ambas familias, pero no demuestra que el mecanismo de aleatorización sea la única causa de la diferencia observada.
+
+Rodriguez et al. (2025) reportan 92~\% con SVM en reconocimiento estático de lengua de señas mexicana, utilizando 29 clases y puntos de ambas manos. En el presente estudio, SVM alcanza 96,80~\% y Extra Trees 97,80~\%, con 25 clases y 16 características. Estas cifras proceden de tareas y datos diferentes: no se concluye que el sistema peruano supere aquel trabajo. La comparación útil es metodológica: la extracción geométrica permite estudiar clasificadores clásicos, pero la lengua, las clases y el protocolo condicionan los resultados.
+
+Fonseca et al. (2025) integran en una aplicación móvil una ruta CNN local y otra basada en MediaPipe y MLP remoto. El prototipo aquí descrito propone inferencia local con un clasificador de geometría manual. Esta diferencia de arquitectura permite discutir dependencia de red y procesamiento, pero no justificar una ventaja medida en precisión o experiencia de uso: el presente estudio no contiene una comparación controlada de dispositivos ni una evaluación de usuarios. LSP Móvil añade a esa ruta local funciones de aprendizaje —práctica guiada, retos, racha y seguimiento del dominio por letra— que también operan sin conexión, de modo que la aplicación puede usarse en aulas o lugares sin internet.
+
+Las revisiones de Wali et al. (2023) y Alyami et al. (2024) evidencian la distancia entre reconocer configuraciones aisladas y comprender secuencias continuas. La alta exactitud en registros estáticos no resuelve segmentación temporal, información facial ni gramática. De acuerdo con Liang et al. (2023), concatenar letras y sintetizar su texto debe distinguirse de traducir lengua de señas.
+
+La ausencia de identidades limita la validez externa. La prueba por orden aporta una comprobación adicional, pero no elimina la posibilidad de similitud entre entrenamiento y prueba. Las advertencias de Varma y Simon (2006) refuerzan la necesidad de separar selección y confirmación del desempeño. Se propone reservar un conjunto externo por personas y sesiones para evaluar el modelo seleccionado, además de medir rechazo de posturas desconocidas y latencia completa de cámara.
+
+\subsection{Relevancia y límites de aplicación}
+La contribución es una comparación reproducible entre seis familias de ML con una representación compacta y costes medidos en CPU, junto con una aplicación móvil que lleva ese reconocedor a una experiencia de aprendizaje completa. Su aplicación potencial es apoyar demostraciones académicas, la práctica autónoma del alfabeto dactilológico y la composición de texto. No se ha evaluado eficacia comunicativa con personas sordas ni adecuación lingüística de todas las etiquetas mediante participación de la comunidad. La adopción en entornos educativos exige validación colaborativa, consentimiento para nuevas capturas y documentación de condiciones de uso.
+
+Después de la evaluación, el algoritmo seleccionado se ajusta con los 2500 registros para generar un artefacto de uso. Ese ajuste incluye los registros antes reservados y no constituye otra validación independiente. Las métricas de las tablas corresponden a modelos entrenados con 2000 registros. La integración del nuevo artefacto en las aplicaciones y la comprobación con una cámara real deben mantenerse separadas de la conclusión experimental. Del mismo modo, los indicadores de dominio y racha de la aplicación miden la práctica de cada usuario con el reconocedor, no su competencia en lengua de señas peruana.
+\newpage
+
+% =====================================================================
+% CONCLUSIONES
+% =====================================================================
+\section{Conclusiones}
+La evaluación demuestra que es posible comparar seis clasificadores de aprendizaje automático en CPU mediante 15 ángulos articulares y una orientación de la mano. Bajo las configuraciones y particiones utilizadas, Extra Trees fue el mejor algoritmo de los evaluados para el conjunto estudiado: obtuvo 97,80~\% de exactitud, 97,78~\% de F1 macro y MCC de 0,9772 sobre 500 registros reservados.
+
+La validación cruzada y la separación que conserva el orden por clase mantienen a Extra Trees como alternativa de mayor exactitud observada. Sin embargo, la disminución a 96,20~\% en esta segunda prueba indica sensibilidad al protocolo. Las diferencias pequeñas entre algoritmos no establecen por sí mismas superioridad estadística ni universal.
+
+La representación angular y el entrenamiento en CPU ofrecen una base compacta para un prototipo web y móvil. La ventaja práctica potencial es utilizar dispositivos comunes y evitar entrenamiento de redes profundas para esta clasificación. La contrapartida es que la extracción geométrica depende del detector y de las condiciones de imagen. Además, el algoritmo de mayor exactitud tuvo mayor coste de inferencia que las demás alternativas evaluadas.
+
+La aplicación LSP Móvil demuestra que el reconocedor puede integrarse en una aplicación móvil completa sin alterar sus predicciones: suma acceso con DNI y contraseña protegida, práctica y retos con la cámara, historial y frases favoritas, panel de progreso con racha diaria y ajustes nativos, todo sin conexión y respaldado por 28 pruebas automatizadas.
+
+El conjunto carece de identidades y sesiones, de modo que no permite afirmar generalización a personas nuevas ni desempeño poblacional en Huancayo. Tampoco se demuestra traducción de conversación continua. Los resultados se aplican a la selección experimental de un clasificador estático, y no acreditan que el nuevo modelo ya se encuentre integrado en las versiones distribuidas.
+
+Las siguientes etapas deben evaluar personas y sesiones independientes, iluminación, dispositivos y orientación; registrar la trazabilidad entre imágenes y características; medir la latencia completa; y revisar el sistema con usuarios de lengua de señas peruana. Se recomienda añadir abstención ante posturas desconocidas, estudiar componentes temporales y no manuales antes de ampliar el alcance, e integrar en la aplicación el clasificador seleccionado tras validarlo con cámara real. Estas acciones permitirían valorar la pertinencia del prototipo para el contexto académico de Huancayo.
+\newpage
+
+% =====================================================================
+% REFERENCIAS
+% =====================================================================
+\section{Referencias bibliográficas}
+\begingroup
+\setstretch{1.25}
+\raggedright
+\setlength{\parindent}{-1.27cm}\setlength{\leftskip}{1.27cm}\setlength{\parskip}{6pt}
+
+Alyami, S., Luqman, H., \& Hammoudeh, M. (2024). Reviewing 25 years of continuous sign language recognition research: Advances, challenges, and prospects. \textit{Information Processing \& Management, 61}(5), Artículo 103774. \url{https://doi.org/10.1016/j.ipm.2024.103774}
+
+Breiman, L. (2001). Random forests. \textit{Machine Learning, 45}(1), 5–32. \url{https://doi.org/10.1023/A:1010933404324}
+
+Chicco, D., \& Jurman, G. (2020). The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation. \textit{BMC Genomics, 21}, Artículo 6. \url{https://doi.org/10.1186/s12864-019-6413-7}
+
+Cortes, C., \& Vapnik, V. (1995). Support-vector networks. \textit{Machine Learning, 20}(3), 273–297. \url{https://doi.org/10.1007/BF00994018}
+
+Cover, T., \& Hart, P. (1967). Nearest neighbor pattern classification. \textit{IEEE Transactions on Information Theory, 13}(1), 21–27. \url{https://doi.org/10.1109/TIT.1967.1053964}
+
+Fonseca, G., Marques, G., Albuquerque Santos, P., \& Jesus, R. (2025). Real-time mobile application for translating Portuguese sign language to text using machine learning. \textit{Electronics, 14}(12), Artículo 2351. \url{https://doi.org/10.3390/electronics14122351}
+
+Geurts, P., Ernst, D., \& Wehenkel, L. (2006). Extremely randomized trees. \textit{Machine Learning, 63}(1), 3–42. \url{https://doi.org/10.1007/s10994-006-6226-1}
+
+Google. (s.~f.-a). \textit{Guide to app architecture}. Android Developers. \url{https://developer.android.com/topic/architecture}
+
+Google. (s.~f.-b). \textit{Save data in a local database using Room}. Android Developers. \url{https://developer.android.com/training/data-storage/room}
+
+Google. (s.~f.-c). \textit{Schedule tasks with WorkManager}. Android Developers. \url{https://developer.android.com/topic/libraries/architecture/workmanager}
+
+Google. (s.~f.-d). \textit{Hand landmarks detection guide}. Google AI for Developers. \url{https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker}
+
+le Cessie, S., \& van Houwelingen, J. C. (1992). Ridge estimators in logistic regression. \textit{Journal of the Royal Statistical Society: Series C (Applied Statistics), 41}(1), 191–201. \url{https://doi.org/10.2307/2347628}
+
+Liang, Z., Li, H., \& Chai, J. (2023). Sign language translation: A survey of approaches and techniques. \textit{Electronics, 12}(12), Artículo 2678. \url{https://doi.org/10.3390/electronics12122678}
+
+Lugaresi, C., Tang, J., Nash, H., McClanahan, C., Uboweja, E., Hays, M., Zhang, F., Chang, C.-L., Yong, M. G., Lee, J., Chang, W.-T., Hua, W., Georg, M., \& Grundmann, M. (2019). \textit{MediaPipe: A framework for building perception pipelines} (arXiv:1906.08172). arXiv. \url{https://doi.org/10.48550/arXiv.1906.08172}
+
+Quinlan, J. R. (1986). Induction of decision trees. \textit{Machine Learning, 1}(1), 81–106. \url{https://doi.org/10.1007/BF00116251}
+
+Rodriguez, M., Oubram, O., Bassam, A., Lakouari, N., \& Tariq, R. (2025). Mexican sign language recognition: Dataset creation and performance evaluation using MediaPipe and machine learning techniques. \textit{Electronics, 14}(7), Artículo 1423. \url{https://doi.org/10.3390/electronics14071423}
+
+Turan, M. S., Barker, E., Burr, W., \& Chen, L. (2010). \textit{Recommendation for password-based key derivation: Part 1. Storage applications} (NIST Special Publication 800-132). National Institute of Standards and Technology. \url{https://doi.org/10.6028/NIST.SP.800-132}
+
+Varma, S., \& Simon, R. (2006). Bias in error estimation when using cross-validation for model selection. \textit{BMC Bioinformatics, 7}, Artículo 91. \url{https://doi.org/10.1186/1471-2105-7-91}
+
+Wali, A., Shariq, R., Shoaib, S., Amir, S., \& Farhan, A. A. (2023). Recent progress in sign language recognition: A review. \textit{Machine Vision and Applications, 34}, Artículo 127. \url{https://doi.org/10.1007/s00138-023-01479-y}\par
+\endgroup
+\newpage
+
+% =====================================================================
+% ANEXO
+% =====================================================================
+\section{Anexo. Interfaces de la aplicación móvil}
+Las capturas siguientes se obtuvieron renderizando las pantallas reales de LSP Móvil, a partir de su código fuente, en un teléfono de 360 × 800 dp. Para mostrar las pantallas con contenido se cargaron datos de demostración (una usuaria ficticia con algunas prácticas y frases guardadas); no corresponden a mediciones del clasificador ni a usuarios reales. El diseño inicial de las vistas Traducir, Alfabeto y Texto a señas puede consultarse en Figma: \url{https://www.figma.com/design/pzoKZ6hwp6WBm3whQ3SrxI}.
+
+\subsection{Bienvenida y acceso con DNI}
+\begin{figure}[H]
+\caption{Bienvenida, inicio de sesión y registro con DNI y contraseña}\label{fig:acceso}
+\centering
+\shot{0.315\textwidth}{01-onboarding.png}{(a) Bienvenida, paso 1 de 3}\hfill
+\shot{0.315\textwidth}{02-login.png}{(b) Inicio de sesión}\hfill
+\shot{0.315\textwidth}{03-registro.png}{(c) Registro de cuenta}
+\nota{Elaboración propia. El campo DNI acepta exactamente ocho dígitos y muestra el conteo; la contraseña puede mostrarse u ocultarse con el ícono del ojo.}
+\end{figure}
+
+\subsection{Práctica, retos y alfabeto}
+\begin{figure}[H]
+\caption{Modo práctica con lecciones, reto contrarreloj y guía del alfabeto}\label{fig:practica}
+\centering
+\shot{0.42\textwidth}{04-practica.png}{(a) Lecciones y reto de 60 s}\hspace{0.06\textwidth}
+\shot{0.42\textwidth}{05-alfabeto.png}{(b) Alfabeto LSP}
+\nota{Elaboración propia. Cada lección indica su dificultad, la experiencia que otorga y las letras que practica. En el alfabeto, el punto ámbar señala las letras con movimiento (J, Ñ y Z).}
+\end{figure}
+
+\subsection{Historial, frases y texto a señas}
+\begin{figure}[H]
+\caption{Historial de frases y conversión de texto a señas}\label{fig:frases}
+\centering
+\shot{0.42\textwidth}{06-historial.png}{(a) Historial con buscador}\hspace{0.06\textwidth}
+\shot{0.42\textwidth}{07-texto-a-senas.png}{(b) Texto a señas: «Hola Perú»}
+\nota{Elaboración propia. Cada frase puede reproducirse en voz, abrirse en señas o compartirse; la estrella la marca como favorita. En (b) se recorren las letras de la frase con control del tiempo por seña; se trata de deletreo dactilológico, no de traducción gramatical.}
+\end{figure}
+
+\subsection{Progreso, perfil y ajustes}
+\begin{figure}[H]
+\caption{Panel de progreso, perfil con racha diaria y ajustes en tema claro}\label{fig:progreso}
+\centering
+\shot{0.315\textwidth}{08-progreso.png}{(a) Panel de progreso}\hfill
+\shot{0.315\textwidth}{09-perfil.png}{(b) Perfil y nivel}\hfill
+\shot{0.315\textwidth}{10-ajustes-claro.png}{(c) Ajustes, tema claro}
+\nota{Elaboración propia. El panel combina indicadores, un anillo de dominio y barras de actividad semanal; el perfil muestra la racha y el avance de nivel; los ajustes permiten elegir el tema, la voz, la vibración y el recordatorio diario.}
+\end{figure}
+
+\end{document}
