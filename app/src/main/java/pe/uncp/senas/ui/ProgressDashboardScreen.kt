@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pe.uncp.senas.data.local.PracticeSessionEntity
@@ -93,42 +94,21 @@ fun ProgressDashboardScreen(
 
             // 2x2 KPI cards
             item {
+                val kpis = listOf(
+                    KpiData("Dominadas", "${progress.masteredCount}/${progress.totalRecognizable}", "letras estáticas", Icons.Rounded.CheckCircle, colors.teal),
+                    KpiData("Precisión", "${(progress.averageAccuracy * 100).toInt()}%", "promedio global", Icons.Rounded.TrackChanges, colors.violet),
+                    KpiData("Racha diaria", "${progress.streak.currentStreak} días", "máx. ${progress.streak.longestStreak} días", Icons.Rounded.LocalFireDepartment, colors.amber),
+                    KpiData("Contrarreloj", "${progress.bestTimedScore}", "${progress.totalSessions} sesiones", Icons.Rounded.Bolt, colors.indigo),
+                )
+                // Two cards per row; one per row with large system fonts so titles never split mid-word.
+                val perRow = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 1 else 2
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        KpiCard(
-                            title = "Dominadas",
-                            value = "${progress.masteredCount}/${progress.totalRecognizable}",
-                            subtitle = "letras estáticas",
-                            icon = Icons.Rounded.CheckCircle,
-                            tint = colors.teal,
-                            modifier = Modifier.weight(1f),
-                        )
-                        KpiCard(
-                            title = "Precisión",
-                            value = "${(progress.averageAccuracy * 100).toInt()}%",
-                            subtitle = "promedio global",
-                            icon = Icons.Rounded.TrackChanges,
-                            tint = colors.violet,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        KpiCard(
-                            title = "Racha diaria",
-                            value = "${progress.streak.currentStreak} días",
-                            subtitle = "máx. ${progress.streak.longestStreak} días",
-                            icon = Icons.Rounded.LocalFireDepartment,
-                            tint = colors.amber,
-                            modifier = Modifier.weight(1f),
-                        )
-                        KpiCard(
-                            title = "Contrarreloj",
-                            value = "${progress.bestTimedScore}",
-                            subtitle = "${progress.totalSessions} sesiones",
-                            icon = Icons.Rounded.Bolt,
-                            tint = colors.indigo,
-                            modifier = Modifier.weight(1f),
-                        )
+                    kpis.chunked(perRow).forEach { rowItems ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            rowItems.forEach { k ->
+                                KpiCard(k.title, k.value, k.subtitle, k.icon, k.tint, Modifier.weight(1f))
+                            }
+                        }
                     }
                 }
             }
@@ -175,6 +155,10 @@ fun ProgressDashboardScreen(
     }
 }
 
+private const val LARGE_FONT_SCALE = 1.3f
+
+private data class KpiData(val title: String, val value: String, val subtitle: String, val icon: ImageVector, val tint: Color)
+
 @Composable
 private fun KpiCard(
     title: String,
@@ -216,8 +200,9 @@ private fun MasteryDonutCard(progress: ProgressSummary) {
     AppCard(Modifier.fillMaxWidth(), padding = 20.dp) {
         Text("Dominio del alfabeto", style = MaterialTheme.typography.titleMedium, color = colors.text)
         Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(124.dp), contentAlignment = Alignment.Center) {
+        val largeText = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+        val ring: @Composable () -> Unit = {
+            Box(Modifier.size(if (largeText) 168.dp else 124.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize().padding(8.dp)) {
                     val stroke = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round)
                     val topLeft = Offset.Zero
@@ -263,11 +248,26 @@ private fun MasteryDonutCard(progress: ProgressSummary) {
                     Text("dominado", style = MaterialTheme.typography.labelSmall, color = colors.muted)
                 }
             }
-            Spacer(Modifier.width(20.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+        }
+        val legend: @Composable (Modifier) -> Unit = { modifier ->
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier) {
                 LegendRow("Dominadas", "${progress.masteredCount} letras", colors.teal)
                 LegendRow("En progreso", "${progress.inProgressCount} letras", colors.violet)
                 LegendRow("Por practicar", "${progress.notStartedCount} letras", colors.outline)
+            }
+        }
+        if (largeText) {
+            // With large system fonts the legend gets the full card width below the ring.
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                ring()
+                Spacer(Modifier.height(16.dp))
+                legend(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ring()
+                Spacer(Modifier.width(20.dp))
+                legend(Modifier.weight(1f))
             }
         }
     }
@@ -280,8 +280,8 @@ private fun LegendRow(label: String, value: String, color: Color) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.muted, maxLines = 1, softWrap = false)
-            Text(value, style = MaterialTheme.typography.labelLarge, color = colors.text, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.muted)
+            Text(value, style = MaterialTheme.typography.labelLarge, color = colors.text)
         }
     }
 }

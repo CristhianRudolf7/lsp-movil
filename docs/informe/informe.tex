@@ -160,7 +160,7 @@ Huancayo, Perú\par
 % RESUMEN
 % =====================================================================
 \section{Resumen}
-\noindent Se desarrolla un prototipo web y una aplicación móvil Android, LSP Móvil, para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana, componer mensajes con reproducción por voz y practicar el deletreo dactilológico. El primer objetivo es comparar seis algoritmos de aprendizaje automático mediante una representación común de la mano. La evaluación computacional emplea 2500 registros con 15 ángulos articulares, una orientación y 25 clases balanceadas; se reservan 500 registros para prueba y se utilizan 2000 para entrenamiento, con validación cruzada de cinco particiones. Extra Trees obtiene el mayor desempeño observado: 97,80~\% de exactitud, 97,78~\% de F1 macro y 0,9772 de MCC; al conservar el orden por clase alcanza 96,20~\%. El segundo objetivo es convertir el traductor en una aplicación móvil integral sin alterar su inferencia local con MediaPipe y Extra Trees. La aplicación, escrita en Kotlin con Jetpack Compose, incorpora bienvenida en tres pasos, registro e inicio de sesión con DNI y contraseña, perfil con racha diaria, lecciones y retos contrarreloj con la cámara, historial y frases favoritas, un panel de progreso y ajustes de tema, voz, vibración y recordatorios. Los datos se guardan en el dispositivo con Room y DataStore, y 29 pruebas automatizadas verifican la paridad del modelo, la seguridad de la autenticación, la lógica de progreso y la interfaz. La falta de identificadores de participantes impide demostrar generalización a personas nuevas, y el alcance se limita a letras estáticas: no equivale a traducir conversaciones en lengua de señas.
+\noindent Se desarrolla un prototipo web y una aplicación móvil Android, LSP Móvil, para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana, componer mensajes con reproducción por voz y practicar el deletreo dactilológico. El primer objetivo es comparar seis algoritmos de aprendizaje automático mediante una representación común de la mano. La evaluación computacional emplea 2500 registros con 15 ángulos articulares, una orientación y 25 clases balanceadas; se reservan 500 registros para prueba y se utilizan 2000 para entrenamiento, con validación cruzada de cinco particiones. Extra Trees obtiene el mayor desempeño observado: 97,80~\% de exactitud, 97,78~\% de F1 macro y 0,9772 de MCC; al conservar el orden por clase alcanza 96,20~\%. El segundo objetivo es convertir el traductor en una aplicación móvil integral sin alterar su inferencia local con MediaPipe y Extra Trees. La aplicación, escrita en Kotlin con Jetpack Compose, incorpora bienvenida en tres pasos, registro e inicio de sesión con DNI y contraseña, perfil con racha diaria, lecciones y retos contrarreloj con la cámara, historial y frases favoritas, un panel de progreso y ajustes de tema, voz, vibración y recordatorios. Los datos se guardan en el dispositivo con Room y DataStore, y 30 pruebas automatizadas verifican la paridad del modelo, la seguridad de la autenticación, la lógica de progreso y la interfaz. La falta de identificadores de participantes impide demostrar generalización a personas nuevas, y el alcance se limita a letras estáticas: no equivale a traducir conversaciones en lengua de señas.
 
 \vspace{6pt}
 \noindent\textit{Palabras clave:} lengua de señas peruana, reconocimiento de posturas, aprendizaje automático, aplicación móvil, Jetpack Compose, aprendizaje gamificado.
@@ -524,7 +524,7 @@ Extra Trees obtiene la mayor exactitud, pero también el mayor tiempo de inferen
 \end{figure}
 
 \subsection{Verificación de la aplicación móvil}
-La suite automatizada de la aplicación contiene 29 pruebas en ocho grupos y todas se aprueban sin fallos (Figura~\ref{fig:pruebas}). La compilación genera un instalable de publicación de 49,9 MB que incluye el modelo de MediaPipe, el clasificador Extra Trees, las 27 imágenes del alfabeto y los permisos de cámara, vibración y notificaciones; la revisión del instalable confirmó la presencia de esos recursos. Las pruebas de paridad siguen aprobándose, lo que confirma que la ampliación no alteró las predicciones del traductor.
+La suite automatizada de la aplicación contiene 30 pruebas en ocho grupos y todas se aprueban sin fallos (Figura~\ref{fig:pruebas}). La compilación genera un instalable de publicación de 49,9 MB que incluye el modelo de MediaPipe, el clasificador Extra Trees, las 27 imágenes del alfabeto y los permisos de cámara, vibración y notificaciones; la revisión del instalable confirmó la presencia de esos recursos. Las pruebas de paridad siguen aprobándose, lo que confirma que la ampliación no alteró las predicciones del traductor.
 
 \begin{figure}[!htbp]
 \caption{Pruebas automatizadas de la aplicación por grupo}\label{fig:pruebas}
@@ -554,7 +554,7 @@ Tamaño del instalable & 49,9 MB (versión de publicación)\\
 Recursos incluidos & Modelo MediaPipe de mano, clasificador Extra Trees y 27 imágenes de señas\\
 Permisos & Cámara, vibración y notificaciones\\
 Funcionamiento & Completo sin conexión; datos guardados solo en el teléfono\\
-Pruebas & 29 pruebas automatizadas aprobadas; análisis Lint de publicación sin errores\\\bottomrule
+Pruebas & 30 pruebas automatizadas aprobadas; análisis Lint de publicación sin errores\\\bottomrule
 \end{tabularx}
 \nota{Elaboración propia a partir de la compilación del 2 de diciembre de 2026.}
 \end{table}
@@ -586,7 +586,7 @@ La validación cruzada y la separación que conserva el orden por clase mantiene
 
 La representación angular y el entrenamiento en CPU ofrecen una base compacta para un prototipo web y móvil. La ventaja práctica potencial es utilizar dispositivos comunes y evitar entrenamiento de redes profundas para esta clasificación. La contrapartida es que la extracción geométrica depende del detector y de las condiciones de imagen. Además, el algoritmo de mayor exactitud tuvo mayor coste de inferencia que las demás alternativas evaluadas.
 
-La aplicación LSP Móvil demuestra que el reconocedor puede integrarse en una aplicación móvil completa sin alterar sus predicciones: suma acceso con DNI y contraseña protegida, práctica y retos con la cámara, historial y frases favoritas, panel de progreso con racha diaria y ajustes nativos, todo sin conexión y respaldado por 29 pruebas automatizadas.
+La aplicación LSP Móvil demuestra que el reconocedor puede integrarse en una aplicación móvil completa sin alterar sus predicciones: suma acceso con DNI y contraseña protegida, práctica y retos con la cámara, historial y frases favoritas, panel de progreso con racha diaria y ajustes nativos, todo sin conexión y respaldado por 30 pruebas automatizadas.
 
 El conjunto carece de identidades y sesiones, de modo que no permite afirmar generalización a personas nuevas ni desempeño poblacional en Huancayo. Tampoco se demuestra traducción de conversación continua. Los resultados se aplican a la selección experimental de un clasificador estático, y no acreditan que el nuevo modelo ya se encuentre integrado en las versiones distribuidas.
 

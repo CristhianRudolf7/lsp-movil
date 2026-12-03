@@ -3,7 +3,18 @@ package pe.uncp.senas.ui
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -173,6 +184,64 @@ class SmallScreenUiVerificationTest {
 
         saveScreenshot("settings-reminder-chips-360dp.png")
         lastChip.performClick()
+    }
+
+    @Test
+    fun progressLabelsStayWholeWithLargestSystemFont() {
+        val grid = MasteryCalculator.buildLetterGrid(emptyList())
+        val progress = ProgressSummary(
+            masteredCount = 8,
+            inProgressCount = 4,
+            notStartedCount = 12,
+            totalRecognizable = PracticeCurriculum.recognizedLetters.size,
+            averageAccuracy = 0.68f,
+            totalSessions = 9,
+            bestTimedScore = 540,
+            letterGrid = grid,
+            streak = StreakCalculator.compute(emptyMap()),
+        )
+
+        composeRule.setContent {
+            val base = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2.0f)) {
+                SenasTheme(themeMode = ThemeMode.DARK) {
+                    ProgressDashboardScreen(progress = progress, recentSessions = emptyList(), bottomInset = 16.dp)
+                }
+            }
+        }
+
+        saveScreenshot("progress-kpis-fontscale-2x-360dp.png")
+
+        // "Dominadas" also titles a KPI card, so every node with each label is checked.
+        val labels = listOf("Dominadas", "Precisión", "Racha diaria", "Contrarreloj", "En progreso", "Por practicar")
+        labels.forEach { label ->
+            // Lazy items below the fold are composed only after scrolling to them.
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(label))
+            val nodes = composeRule.onAllNodesWithText(label)
+            val count = nodes.fetchSemanticsNodes().size
+            assertTrue("'$label' must be rendered", count > 0)
+            (0 until count).forEach { i -> checkLabelNotClipped(label, nodes[i]) }
+        }
+        composeRule.onNodeWithText("12 letras").performScrollTo().assertIsDisplayed()
+
+        saveScreenshot("progress-legend-fontscale-2x-360dp.png")
+    }
+
+    private fun checkLabelNotClipped(label: String, node: SemanticsNodeInteraction) {
+        node.performScrollTo()
+        node.assertIsDisplayed()
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        // Allow 1px for sub-pixel rounding between the paragraph and the laid-out node.
+        val lineRight = layout.getLineRight(layout.lineCount - 1)
+        assertTrue(
+            "'$label' must not be clipped at fontScale 2.0 (line=$lineRight size=${layout.size})",
+            !layout.didOverflowHeight && lineRight <= layout.size.width + 1f && !layout.isLineEllipsized(layout.lineCount - 1),
+        )
+        assertTrue("'$label' must stay on one line, not split mid-word (lines=${layout.lineCount})", layout.lineCount == 1)
+        val bounds = node.getUnclippedBoundsInRoot()
+        assertTrue("'$label' must fit inside 360dp (bounds=$bounds)", bounds.left >= 0.dp && bounds.right <= 360.dp)
     }
 
     private class NoOpUserDao : UserDao {
