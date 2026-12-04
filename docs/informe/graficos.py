@@ -151,8 +151,9 @@ def tests_lollipop():
         "AuthSecurityTest": "Seguridad de contraseñas y DNI", "AuthRepositoryTest": "Registro e inicio de sesión",
         "DomainLogicTest": "Racha, dominio y recordatorios", "RepositoryFlowTest": "Historial y práctica en Room",
         "SmallScreenUiVerificationTest": "Interfaz en 360 dp", "DocumentationScreenshotsTest": "Render de pantallas",
+        "AuthFormConfigChangeTest": "Contraseña al recrear pantalla",
     }
-    color = {"ParityTest": GREEN, "TextSignsTest": GREEN, "AuthSecurityTest": AMBER, "AuthRepositoryTest": AMBER,
+    color = {"ParityTest": GREEN, "TextSignsTest": GREEN, "AuthSecurityTest": AMBER, "AuthRepositoryTest": AMBER, "AuthFormConfigChangeTest": AMBER,
              "DomainLogicTest": TEAL, "RepositoryFlowTest": INDIGO, "SmallScreenUiVerificationTest": VIOLET,
              "DocumentationScreenshotsTest": VIOLET}
     items = sorted(suites.items(), key=lambda kv: kv[1])

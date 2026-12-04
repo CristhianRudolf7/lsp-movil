@@ -1,5 +1,8 @@
 package pe.uncp.senas.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +36,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +48,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import pe.uncp.senas.data.repository.AuthRepository
 import pe.uncp.senas.data.repository.AuthResult
@@ -61,8 +68,8 @@ fun LoginScreen(
 ) {
     val colors = SenasThemeTokens.colors
     var dni by rememberSaveable { mutableStateOf("") }
-    // Kept out of saved instance state so the password is never written to the saved-state bundle.
-    var password by remember { mutableStateOf("") }
+    val form = rememberPasswordForm("login-form")
+    var password by form::password
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -194,9 +201,9 @@ fun RegisterScreen(
     val colors = SenasThemeTokens.colors
     var fullName by rememberSaveable { mutableStateOf("") }
     var dni by rememberSaveable { mutableStateOf("") }
-    // Kept out of saved instance state so the password is never written to the saved-state bundle.
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    val form = rememberPasswordForm("register-form")
+    var password by form::password
+    var confirmPassword by form::confirmPassword
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -338,4 +345,37 @@ fun RegisterScreen(
             }
         }
     }
+}
+
+/**
+ * Typed passwords live in a ViewModel: they survive configuration changes (rotation, theme,
+ * font size) but are never written to the saved-instance-state bundle. They are cleared when
+ * the form really leaves the screen.
+ */
+class PasswordFormState : ViewModel() {
+    var password by mutableStateOf("")
+    var confirmPassword by mutableStateOf("")
+
+    fun clear() {
+        password = ""
+        confirmPassword = ""
+    }
+}
+
+@Composable
+private fun rememberPasswordForm(key: String): PasswordFormState {
+    val form: PasswordFormState = viewModel(key = key)
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(form) {
+        onDispose {
+            if (activity?.isChangingConfigurations != true) form.clear()
+        }
+    }
+    return form
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
