@@ -47,13 +47,13 @@
 }
 
 % ---------- Encabezados APA (niveles 1 y 2) ----------
-\titleformat{\section}{\centering\bfseries\large}{}{0pt}{}
-\titleformat{\subsection}{\bfseries}{}{0pt}{}
-\titleformat{\subsubsection}{\bfseries\itshape}{}{0pt}{}
-\titlespacing*{\section}{0pt}{0pt}{14pt}
+\titleformat{\section}{\centering\bfseries\large}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\bfseries\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{14pt}
 \titlespacing*{\subsection}{0pt}{14pt}{4pt}
 \titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
-\setcounter{secnumdepth}{0}
+\setcounter{secnumdepth}{3}
 
 \setlength{\parindent}{1.27cm}
 \setlength{\parskip}{0pt}
@@ -156,7 +156,8 @@ Huancayo, Perú\par
 % =====================================================================
 % RESUMEN
 % =====================================================================
-\section{Resumen}
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
 \noindent Se desarrolla un prototipo web y una aplicación móvil Android, LSP Móvil, para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana, componer mensajes con reproducción por voz y practicar el deletreo dactilológico. El primer objetivo es comparar seis algoritmos de aprendizaje automático mediante una representación común de la mano. La evaluación computacional emplea 2500 registros con 15 ángulos articulares, una orientación y 25 clases balanceadas; se reservan 500 registros para prueba y se utilizan 2000 para entrenamiento, con validación cruzada de cinco particiones. Extra Trees obtiene el mayor desempeño observado: 97,80~\% de exactitud, 97,78~\% de F1 macro y 0,9772 de MCC; al conservar el orden por clase alcanza 96,20~\%. El segundo objetivo es convertir el traductor en una aplicación móvil integral sin alterar su inferencia local con MediaPipe y Extra Trees. La aplicación, escrita en Kotlin con Jetpack Compose, incorpora bienvenida en tres pasos, registro e inicio de sesión con DNI y contraseña, perfil con racha diaria, lecciones y retos contrarreloj con la cámara, historial y frases favoritas, un panel de progreso y ajustes de tema, voz, vibración y recordatorios. Los datos se guardan en el dispositivo con Room y DataStore, y 36 pruebas automatizadas verifican la paridad del modelo, la seguridad de la autenticación, la lógica de progreso y la interfaz. La falta de identificadores de participantes impide demostrar generalización a personas nuevas, y el alcance se limita a letras estáticas: no equivale a traducir conversaciones en lengua de señas.
 
 \vspace{6pt}
@@ -176,19 +177,19 @@ La representación mediante puntos articulares ofrece una alternativa a clasific
 Un reconocedor preciso solo resulta útil si las personas pueden emplearlo con regularidad. Por ello, el proyecto final del curso de Aplicaciones Móviles amplía el traductor hacia una aplicación completa que acompaña el aprendizaje: identifica a cada usuario, guarda sus traducciones, propone práctica guiada con la cámara y muestra su avance. La aplicación conserva el procesamiento local del traductor, de modo que funciona sin conexión y las imágenes de la cámara no salen del teléfono.
 
 El propósito es doble. Primero, comparar seis clasificadores con las mismas 16 características y particiones, para seleccionar el de mayor desempeño observado y analizar sus costes y límites. Segundo, describir la arquitectura, los módulos y la verificación de la aplicación móvil construida sobre ese reconocedor. La pregunta de investigación es: ¿qué algoritmo obtiene el mejor rendimiento en el conjunto de configuraciones estáticas evaluado? Se adopta una comparación exploratoria, sin fijar un ganador como hipótesis previa. El estudio comprende la evaluación computacional de octubre de 2026 y el desarrollo de la aplicación de diciembre de 2026 para el contexto académico de Huancayo, Perú, sin una prueba poblacional local.
-\newpage
+
 
 % =====================================================================
 % CUERPO
 % =====================================================================
-\section{Cuerpo}
-\subsection{Objetivos y delimitación del estudio}
+\section{Objetivos y delimitación del estudio}
 \textbf{Objetivo general.} Evaluar algoritmos de aprendizaje automático para reconocer configuraciones estáticas del alfabeto de la lengua de señas peruana e integrarlos en una aplicación móvil académica para Huancayo durante 2026.
 
 \textbf{Objetivos específicos.} Describir la adquisición y transformación geométrica de la mano; entrenar seis clasificadores con un protocolo común; medir exactitud, precisión, sensibilidad, F1 macro y MCC; examinar la sensibilidad al orden de los registros; establecer condiciones para una integración responsable en el prototipo web y Android; y desarrollar una aplicación móvil con autenticación por DNI, práctica guiada, historial, panel de progreso y ajustes nativos, verificada mediante pruebas automatizadas.
 
 La variable explicativa de la comparación es el tipo de clasificador. Sus resultados se expresan en métricas de clasificación y costes computacionales. Se mantienen constantes el conjunto de características, las etiquetas y las particiones. La delimitación temática incluye 24 letras y espacio; no incorpora señas dinámicas, secuencias de palabras, análisis facial ni traducción gramatical. La delimitación espacial corresponde al contexto académico propuesto para Huancayo, no al origen geográfico demostrado de todos los registros.
 
+\section{Metodología}
 \subsection{Método, población de referencia y muestra}
 Se realiza un estudio cuantitativo, aplicado y comparativo mediante evaluación computacional de clasificación supervisada. No existe intervención clínica ni experimento con una población humana reclutada. La unidad de análisis es un registro geométrico etiquetado de la mano. El universo de referencia operativo es la tabla disponible de 2500 registros; todos se incorporan al análisis. No es posible definir una población de personas representada por esa tabla, debido a la ausencia de identidades y sesiones.
 
@@ -285,6 +286,7 @@ Se calcula MCC en su formulación multiclase como indicador adicional de concord
 
 Se mide el tiempo de entrenamiento sobre 2000 registros. Para inferencia se realiza calentamiento y se promedian diez lotes de 500 registros; el tiempo total se divide por el número de ejemplos. La medida representa coste del clasificador por registro en lote. No incluye captura, detección de puntos, interfaz, estabilización ni voz; por tanto, no es la latencia completa de la aplicación ni una medición de cuadros por segundo.
 
+\section{La aplicación móvil LSP Móvil}
 \subsection{Aplicación web, móvil y estabilización}
 El prototipo utiliza los puntos de una mano para generar las características y obtener una letra. Una ventana temporal de ocho predicciones confirma una clase cuando reúne al menos seis votos y confianza media de 0,45. Cuando no se detecta una mano se restablece el historial. Una letra confirmada se añade al cambiar respecto de la última emitida; retirar la mano permite repetirla. El espacio separa palabras y el mensaje puede editarse, copiarse y reproducirse mediante las voces del dispositivo.
 
@@ -557,7 +559,7 @@ Copia en la nube & No & El respaldo automático de Android está desactivado.\\\
 \subsection{Lógica de negocio}
 Las reglas que convierten el uso de la cámara en puntaje, experiencia y progreso se concentran en las clases de dominio y en los repositorios, separadas de las pantallas para poder probarlas de forma aislada. La Tabla~\ref{tab:reglas} reúne las reglas con los mismos valores que usa el código.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \caption{Reglas de negocio de la aplicación}\label{tab:reglas}
 \setstretch{1.1}\small\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.4cm} X@{}}
@@ -761,6 +763,7 @@ Pruebas & 36 pruebas automatizadas aprobadas; análisis Lint de publicación sin
 \nota{Elaboración propia a partir de la compilación del 2 de diciembre de 2026.}
 \end{table}
 
+\section{Discusión}
 \subsection{Discusión con investigaciones relacionadas}
 El resultado de 97,80~\% de Extra Trees se interpreta como evidencia de que la representación angular separa adecuadamente una parte importante de las clases del conjunto. Geurts et al. (2006) explican la utilidad de aleatorizar cortes para construir ensambles, mientras Breiman (2001) fundamenta la combinación de árboles con variabilidad entre miembros. La concordancia conceptual ayuda a interpretar el buen desempeño de ambas familias, pero no demuestra que el mecanismo de aleatorización sea la única causa de la diferencia observada.
 
@@ -798,7 +801,8 @@ Las siguientes etapas deben evaluar personas y sesiones independientes, iluminac
 % =====================================================================
 % REFERENCIAS
 % =====================================================================
-\section{Referencias bibliográficas}
+\section*{Referencias bibliográficas}
+\addcontentsline{toc}{section}{Referencias bibliográficas}
 \begingroup
 \setstretch{1.25}
 \raggedright
@@ -847,10 +851,12 @@ Wali, A., Shariq, R., Shoaib, S., Amir, S., \& Farhan, A. A. (2023). Recent prog
 % =====================================================================
 % ANEXO
 % =====================================================================
-\section{Anexo. Interfaces de la aplicación móvil}
+\section*{Anexo. Interfaces de la aplicación móvil}
+\addcontentsline{toc}{section}{Anexo. Interfaces de la aplicación móvil}
 Las capturas siguientes se obtuvieron renderizando las pantallas reales de LSP Móvil, a partir de su código fuente, en un teléfono de 360 × 800 dp. Para mostrar las pantallas con contenido se cargaron datos de demostración (una usuaria ficticia con algunas prácticas y frases guardadas); no corresponden a mediciones del clasificador ni a usuarios reales. El diseño inicial de las vistas Traducir, Alfabeto y Texto a señas puede consultarse en Figma: \url{https://www.figma.com/design/pzoKZ6hwp6WBm3whQ3SrxI}.
 
-\subsection{Traducción en tiempo real y constructor de frases}
+\subsection*{Traducción en tiempo real y constructor de frases}
+\addcontentsline{toc}{subsection}{Traducción en tiempo real y constructor de frases}
 \begin{figure}[H]
 \caption{Pantalla principal Traducir con el constructor de frases}\label{fig:traducir}
 \centering
@@ -858,7 +864,8 @@ Las capturas siguientes se obtuvieron renderizando las pantallas reales de LSP M
 \nota{Elaboración propia. La cámara en vivo no puede renderizarse fuera del teléfono, por lo que se reemplazó por un fondo neutro; el resto de la pantalla es la interfaz real. La tarjeta inferior muestra la letra confirmada, su confianza y las alternativas; encima, el constructor de frases permite escuchar, añadir espacio, borrar, guardar en el historial, marcar como favorita y compartir.}
 \end{figure}
 
-\subsection{Bienvenida y acceso con DNI}
+\subsection*{Bienvenida y acceso con DNI}
+\addcontentsline{toc}{subsection}{Bienvenida y acceso con DNI}
 \begin{figure}[H]
 \caption{Bienvenida, inicio de sesión y registro con DNI y contraseña}\label{fig:acceso}
 \centering
@@ -868,7 +875,8 @@ Las capturas siguientes se obtuvieron renderizando las pantallas reales de LSP M
 \nota{Elaboración propia. El campo DNI acepta exactamente ocho dígitos y muestra el conteo; la contraseña puede mostrarse u ocultarse con el ícono del ojo.}
 \end{figure}
 
-\subsection{Práctica, retos y alfabeto}
+\subsection*{Práctica, retos y alfabeto}
+\addcontentsline{toc}{subsection}{Práctica, retos y alfabeto}
 \begin{figure}[H]
 \caption{Modo práctica con lecciones, reto contrarreloj y guía del alfabeto}\label{fig:practica}
 \centering
@@ -877,7 +885,8 @@ Las capturas siguientes se obtuvieron renderizando las pantallas reales de LSP M
 \nota{Elaboración propia. Cada lección indica su dificultad, la experiencia que otorga y las letras que practica. En el alfabeto, el punto ámbar señala las letras con movimiento (J, Ñ y Z).}
 \end{figure}
 
-\subsection{Historial, frases y texto a señas}
+\subsection*{Historial, frases y texto a señas}
+\addcontentsline{toc}{subsection}{Historial, frases y texto a señas}
 \begin{figure}[H]
 \caption{Historial de frases y conversión de texto a señas}\label{fig:frases}
 \centering
@@ -886,7 +895,8 @@ Las capturas siguientes se obtuvieron renderizando las pantallas reales de LSP M
 \nota{Elaboración propia. Cada frase puede reproducirse en voz, abrirse en señas o compartirse; la estrella la marca como favorita. En (b) se recorren las letras de la frase con control del tiempo por seña; se trata de deletreo dactilológico, no de traducción gramatical.}
 \end{figure}
 
-\subsection{Progreso, perfil y ajustes}
+\subsection*{Progreso, perfil y ajustes}
+\addcontentsline{toc}{subsection}{Progreso, perfil y ajustes}
 \begin{figure}[H]
 \caption{Panel de progreso, perfil con racha diaria y ajustes en tema claro}\label{fig:progreso}
 \centering
