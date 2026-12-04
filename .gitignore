@@ -14,3 +14,5 @@ captures/
 *.tsbuildinfo
 web/public/wasm/
 web/public/vision-worker.js
+docs/informe/informe.pdf
+Informe*.pdf
