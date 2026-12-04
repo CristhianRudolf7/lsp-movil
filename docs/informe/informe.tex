@@ -414,13 +414,13 @@ LSP Móvil no utiliza un servidor remoto ni una base de datos en internet. Todas
 \node[box=uncpgold, below=of p5] (p6) {\textbf{Servicios del sistema} · voz, vibración, WorkManager, notificaciones};
 \draw[flow] (p1) -- (p2); \draw[flow] (p2) -- (p3);
 \node[draw=uncpdeep, line width=1.1pt, rounded corners=8pt, inner sep=8pt, fit=(p1) (p6), label={[font=\small\bfseries, anchor=south]north:Teléfono Android del usuario}] (phone) {};
-\node[draw=muted, fill=muted!8, rounded corners=5pt, align=center, font=\small, text width=3.6cm, right=1.5cm of phone.north east, anchor=north west, yshift=-0.6cm] (gh) {\textbf{GitHub}\\{\footnotesize código fuente y archivo instalable (APK)}};
+\node[draw=muted, fill=muted!8, rounded corners=5pt, align=center, font=\small, text width=3.6cm, right=1.5cm of phone.north east, anchor=north west, yshift=-0.6cm] (gh) {\textbf{Distribución}\\{\footnotesize código fuente en GitHub; el APK se comparte como archivo de descarga directa}};
 \draw[flow, dashed] (gh.west) -- node[below, font=\scriptsize, align=center]{solo para\\instalar} (gh.west -| phone.east);
 \node[draw=red!65!black, fill=red!6, rounded corners=5pt, align=center, font=\small, text width=3.6cm, below=1.4cm of gh] (srv) {\textbf{Servidor remoto}\\{\footnotesize no existe: no se envían contraseñas, imágenes ni historial}};
 \draw[line width=0.9pt, red!65!black] ($(srv.west)+(-1.2,0.25)$) -- ($(srv.west)+(-0.15,-0.25)$);
 \draw[line width=0.9pt, red!65!black] ($(srv.west)+(-1.2,-0.25)$) -- ($(srv.west)+(-0.15,0.25)$);
 \end{tikzpicture}
-\nota{Elaboración propia a partir del código y del manifiesto de la aplicación. La conexión a internet no es necesaria para usarla; GitHub solo se usa para guardar el código y distribuir el instalable.}
+\nota{Elaboración propia a partir del código y del manifiesto de la aplicación. La conexión a internet no es necesaria para usarla; GitHub solo guarda el código fuente; el instalable de esta versión se entrega como archivo para descargar e instalar.}
 \end{figure}
 
 La Tabla~\ref{tab:servidor} relaciona cada responsabilidad propia de un servidor con el componente que la resuelve dentro de la aplicación.
@@ -467,7 +467,7 @@ La base de datos Room contiene cinco tablas relacionadas por el identificador de
 \end{figure}
 
 \subsection{Gestión segura de contraseñas}
-La aplicación nunca guarda la contraseña: guarda únicamente un resultado derivado de ella del que no se puede recuperar el texto original. Para cada cuenta se genera una sal aleatoria de 16 bytes con \texttt{SecureRandom} y se aplica PBKDF2 con HMAC-SHA256 en 100\,000 iteraciones para obtener una clave de 256 bits, siguiendo la recomendación de NIST para claves derivadas de contraseñas (Turan et al., 2010). La sal hace que dos personas con la misma contraseña tengan resultados distintos y obliga a atacar cada cuenta por separado; las 100\,000 iteraciones vuelven lento cada intento de adivinanza. El hash y la sal se guardan codificados en Base64 en la tabla \texttt{users}, y el arreglo con la contraseña se borra de memoria en cuanto termina el cálculo. La Figura~\ref{fig:registro} muestra el recorrido de un registro.
+La aplicación nunca guarda la contraseña: guarda únicamente un resultado derivado de ella del que no se puede recuperar el texto original. Para cada cuenta se genera una sal aleatoria de 16 bytes con \texttt{SecureRandom} y se aplica PBKDF2 con HMAC-SHA256 en 100\,000 iteraciones para obtener una clave de 256 bits, siguiendo la recomendación de NIST para claves derivadas de contraseñas (Turan et al., 2010). La sal hace que dos personas con la misma contraseña tengan resultados distintos y obliga a atacar cada cuenta por separado; las 100\,000 iteraciones vuelven lento cada intento de adivinanza. El hash y la sal se guardan codificados en Base64 en la tabla \texttt{users}, y la copia de la contraseña que se usa para el cálculo se sobrescribe con ceros al terminar. En el formulario, lo escrito vive solo en la memoria de la pantalla: no se pasa al estado que Android conserva cuando recrea una pantalla, y deja de estar referenciado al salir del formulario. La Figura~\ref{fig:registro} muestra el recorrido de un registro.
 
 \begin{figure}[!htbp]
 \caption{Diagrama de secuencia del registro de una cuenta}\label{fig:registro}
@@ -539,11 +539,11 @@ La Tabla~\ref{tab:credenciales} resume qué datos de acceso se conservan y cuál
 
 \begin{table}[!htbp]
 \caption{Datos de acceso que se guardan y que no se guardan}\label{tab:credenciales}
-\setstretch{1.1}\small
+\setstretch{1.1}\small\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.3cm} X@{}}
 \toprule\headrow
 \textbf{Dato} & \textbf{¿Se guarda?} & \textbf{Detalle}\\\midrule
-Contraseña escrita & No & Solo existe en memoria durante el cálculo y se borra al terminar.\\
+Contraseña escrita & No & Solo en la memoria del formulario abierto; no va a Room, DataStore ni al estado guardado, y la copia del cálculo se borra.\\
 Hash de la contraseña & Sí, en Room & 32 bytes (256 bits) en Base64; no permite recuperar la contraseña.\\
 Sal & Sí, en Room & 16 bytes aleatorios distintos para cada cuenta, en Base64.\\
 DNI y nombre & Sí, en Room & El DNI es único: no puede haber dos cuentas con el mismo.\\
@@ -570,7 +570,7 @@ Experiencia del reto & 15 XP por acierto en los 60 segundos, con un mínimo de 1
 Precisión de una sesión & Aciertos divididos entre intentos; cada letra saltada cuenta como intento fallido.\\
 Letra dominada & Al menos 3 aciertos y precisión de 75~\% o más en esa letra; con algún intento y sin cumplirlo, está en progreso.\\
 Día activo & Día en que se completó una práctica o se guardó una frase; cada acción suma 1 al día.\\
-Racha diaria & Días activos consecutivos que terminan hoy, o ayer si hoy aún no hubo actividad; también se guarda la racha más larga.\\
+Racha diaria & Días activos consecutivos que terminan hoy, o ayer si hoy aún no hubo actividad; la racha más larga se calcula del mismo historial (no se guarda aparte).\\
 Niveles & Principiante (0 XP), Aprendiz LSP (150), Explorador (400), Practicante (800), Comunicador (1400) y Maestro LSP (2200).\\\bottomrule
 \end{tabularx}
 \nota{Elaboración propia a partir de \texttt{SignStabilizer}, \texttt{PracticeScreen}, \texttt{PracticeRepository}, \texttt{HistoryRepository}, \texttt{MasteryCalculator}, \texttt{StreakCalculator} y \texttt{PracticeCurriculum}.}
@@ -592,7 +592,7 @@ Cada letra pasa por tres estados según sus intentos acumulados (Figura~\ref{fig
 \node[st=appteal] (ms) at (10.8,0) {Dominada\\{\scriptsize\normalfont 3 o más aciertos y ≥ 75 \%}};
 \draw[tr] (ns) -- node[lb, above=2pt]{primer intento} (ip);
 \draw[tr] (ip.north east) to[bend left=25] node[lb, above]{acierto que cumple ambas condiciones} (ms.north west);
-\draw[tr] (ms.south west) to[bend left=25] node[lb, below]{fallo o salto que baja la precisión de 75 \%} (ip.south east);
+\draw[tr] (ms.south west) to[bend left=25] node[lb, below]{letra saltada que baja la precisión de 75 \%} (ip.south east);
 \end{tikzpicture}
 \nota{Elaboración propia a partir de \texttt{MasteryCalculator}. Mientras no se cumplan ambas condiciones, los nuevos intentos mantienen la letra en progreso. El panel de progreso colorea cada letra según este estado.}
 \end{figure}

@@ -35,11 +35,13 @@ object PasswordHasher {
     }
 
     private fun deriveKey(password: String, salt: ByteArray): ByteArray {
-        val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_LENGTH_BITS)
+        val chars = password.toCharArray()
+        val spec = PBEKeySpec(chars, salt, ITERATIONS, KEY_LENGTH_BITS)
         return try {
             SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).encoded
         } finally {
             spec.clearPassword()
+            chars.fill('\u0000')
         }
     }
 }

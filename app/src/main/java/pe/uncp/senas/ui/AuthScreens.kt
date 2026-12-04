@@ -61,7 +61,8 @@ fun LoginScreen(
 ) {
     val colors = SenasThemeTokens.colors
     var dni by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    // Kept out of saved instance state so the password is never written to the saved-state bundle.
+    var password by remember { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -193,8 +194,9 @@ fun RegisterScreen(
     val colors = SenasThemeTokens.colors
     var fullName by rememberSaveable { mutableStateOf("") }
     var dni by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    // Kept out of saved instance state so the password is never written to the saved-state bundle.
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
