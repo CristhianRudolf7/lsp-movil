@@ -21,7 +21,7 @@
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.multipart,fit,calc,backgrounds}
+\usetikzlibrary{positioning,arrows.meta,shapes.multipart,shapes.geometric,fit,calc,backgrounds}
 \usepackage{float}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
@@ -398,6 +398,52 @@ El panel reúne cuatro indicadores: letras dominadas de 24, precisión promedio,
 \subsubsection{Ajustes y funciones nativas}
 Los ajustes permiten elegir tema claro, oscuro o del sistema sin perder la paleta de la aplicación; regular la velocidad y el tono de la voz entre 0,5× y 2,0× con un botón de prueba; activar la vibración al reconocer una letra o acertar en la práctica; y programar un recordatorio diario. El recordatorio se agenda con WorkManager cada 24 horas a la hora elegida, usa un canal de notificaciones propio y solicita el permiso de notificaciones en Android 13 o superior. Todas las preferencias se guardan con DataStore y se aplican de inmediato.
 
+\subsection{Arquitectura de despliegue: una aplicación sin servidor}
+LSP Móvil no utiliza un servidor remoto ni una base de datos en internet. Todas las funciones que en una aplicación convencional resolvería un servidor —registrar usuarios, comprobar contraseñas, guardar el historial, aplicar las reglas de puntaje y reconocer las señas— se ejecutan dentro del teléfono. En esta arquitectura, la capa de repositorios (\texttt{AuthRepository}, \texttt{HistoryRepository} y \texttt{PracticeRepository}) cumple el papel que tendría un servidor: recibe las peticiones de las pantallas, valida los datos, aplica las reglas de negocio y escribe en la base de datos local. La Figura~\ref{fig:despliegue} muestra qué ocurre dentro del dispositivo y cuál es el único contacto con el exterior: la distribución del código y del instalable.
+
+\begin{figure}[!htbp]
+\caption{Arquitectura de despliegue de LSP Móvil: todo el procesamiento ocurre en el teléfono}\label{fig:despliegue}
+\centering
+\begin{tikzpicture}[node distance=0.25cm,
+  box/.style={layer=#1, text width=6.2cm, minimum height=0.85cm}]
+\node[box=appviolet] (p1) {\textbf{Pantallas} · Jetpack Compose};
+\node[box=appindigo, below=of p1] (p2) {\textbf{Repositorios} = «servidor local»\\{\footnotesize acceso, historial, práctica y reglas}};
+\node[box=uncpgreen, below=of p2] (p3) {\textbf{Room} (SQLite) · 5 tablas por usuario};
+\node[box=appteal, below=of p3] (p4) {\textbf{DataStore} · sesión activa y ajustes};
+\node[box=appamber, below=of p4] (p5) {\textbf{Modelos} · MediaPipe + Extra Trees};
+\node[box=uncpgold, below=of p5] (p6) {\textbf{Servicios del sistema} · voz, vibración, WorkManager, notificaciones};
+\draw[flow] (p1) -- (p2); \draw[flow] (p2) -- (p3);
+\node[draw=uncpdeep, line width=1.1pt, rounded corners=8pt, inner sep=8pt, fit=(p1) (p6), label={[font=\small\bfseries, anchor=south]north:Teléfono Android del usuario}] (phone) {};
+\node[draw=muted, fill=muted!8, rounded corners=5pt, align=center, font=\small, text width=3.6cm, right=1.5cm of phone.north east, anchor=north west, yshift=-0.6cm] (gh) {\textbf{GitHub}\\{\footnotesize código fuente y archivo instalable (APK)}};
+\draw[flow, dashed] (gh.west) -- node[below, font=\scriptsize, align=center]{solo para\\instalar} (gh.west -| phone.east);
+\node[draw=red!65!black, fill=red!6, rounded corners=5pt, align=center, font=\small, text width=3.6cm, below=1.4cm of gh] (srv) {\textbf{Servidor remoto}\\{\footnotesize no existe: no se envían contraseñas, imágenes ni historial}};
+\draw[line width=0.9pt, red!65!black] ($(srv.west)+(-1.2,0.25)$) -- ($(srv.west)+(-0.15,-0.25)$);
+\draw[line width=0.9pt, red!65!black] ($(srv.west)+(-1.2,-0.25)$) -- ($(srv.west)+(-0.15,0.25)$);
+\end{tikzpicture}
+\nota{Elaboración propia a partir del código y del manifiesto de la aplicación. La conexión a internet no es necesaria para usarla; GitHub solo se usa para guardar el código y distribuir el instalable.}
+\end{figure}
+
+La Tabla~\ref{tab:servidor} relaciona cada responsabilidad propia de un servidor con el componente que la resuelve dentro de la aplicación.
+
+\begin{table}[!htbp]
+\caption{Responsabilidades de servidor resueltas dentro del teléfono}\label{tab:servidor}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.9cm} X@{}}
+\toprule\headrow
+\textbf{Responsabilidad} & \textbf{Dónde y cómo se resuelve en LSP Móvil}\\\midrule
+Registro e inicio de sesión & \texttt{AuthRepository} valida el DNI y la contraseña, deriva el hash con \texttt{PasswordHasher} y consulta la tabla \texttt{users}.\\
+Sesión del usuario & DataStore guarda solo el identificador numérico del usuario activo; no guarda la contraseña ni ningún token.\\
+Almacenamiento de datos & Room guarda usuarios, historial, sesiones, dominio por letra y actividad diaria; cada fila lleva el identificador de su dueño.\\
+Reglas de negocio & Repositorios y clases de dominio calculan puntaje, experiencia, dominio, niveles y racha (sección de lógica de negocio).\\
+Reconocimiento de señas & MediaPipe y el clasificador Extra Trees procesan cada cuadro de la cámara en el propio procesador del teléfono.\\
+Tareas programadas & WorkManager lanza el recordatorio diario aunque la aplicación esté cerrada.\\
+Respaldo de datos & Desactivado a propósito (\texttt{allowBackup=false}): la base de datos con los hash de las contraseñas no se copia a la nube.\\\bottomrule
+\end{tabularx}
+\nota{Elaboración propia a partir del código fuente.}
+\end{table}
+
+Esta decisión tiene ventajas claras para un traductor de uso académico: funciona sin internet en aulas o zonas con mala señal, las imágenes de la cámara y los datos personales nunca salen del dispositivo, no requiere pagar ni mantener un servidor y la respuesta no depende de la red. Su contrapartida es que los datos no se sincronizan entre teléfonos: cada dispositivo tiene sus propias cuentas, y si se desinstala la aplicación se pierden el historial y el progreso. Si en una etapa futura se necesitara sincronizar cuentas entre dispositivos, habría que añadir un servicio remoto con autenticación propia; en la versión actual ese servicio no existe.
+
 \subsection{Persistencia local y modelo de datos}
 La base de datos Room contiene cinco tablas relacionadas por el identificador del usuario (Figura~\ref{fig:datos}). Gracias a esa clave, cada persona que inicia sesión en el mismo teléfono ve únicamente su historial, sus sesiones y su progreso. DataStore guarda aparte la sesión activa, el estado de la bienvenida y los ajustes.
 
@@ -420,8 +466,167 @@ La base de datos Room contiene cinco tablas relacionadas por el identificador de
 \nota{Elaboración propia. PK: clave primaria; FK: identificador del usuario propietario. \texttt{letter\_mastery} y \texttt{activity\_days} pertenecen al usuario y se actualizan con cada práctica o traducción guardada; la racha diaria se calcula a partir de \texttt{activity\_days}.}
 \end{figure}
 
-\subsection{Seguridad de la autenticación}
-Las contraseñas nunca se guardan en texto plano. Para cada usuario se genera una sal aleatoria de 16 bytes y se deriva una clave de 256 bits con PBKDF2 y HMAC-SHA256 en 100\,000 iteraciones, siguiendo la recomendación de NIST para claves derivadas de contraseñas (Turan et al., 2010); en el ingreso se repite el cálculo y se compara el resultado en tiempo constante. Tras cinco intentos fallidos consecutivos la cuenta se bloquea durante 30 segundos, lo que dificulta probar contraseñas por fuerza bruta. Al cerrar sesión se borra la sesión activa y la frase en construcción, de modo que la siguiente persona no ve datos ajenos.
+\subsection{Gestión segura de contraseñas}
+La aplicación nunca guarda la contraseña: guarda únicamente un resultado derivado de ella del que no se puede recuperar el texto original. Para cada cuenta se genera una sal aleatoria de 16 bytes con \texttt{SecureRandom} y se aplica PBKDF2 con HMAC-SHA256 en 100\,000 iteraciones para obtener una clave de 256 bits, siguiendo la recomendación de NIST para claves derivadas de contraseñas (Turan et al., 2010). La sal hace que dos personas con la misma contraseña tengan resultados distintos y obliga a atacar cada cuenta por separado; las 100\,000 iteraciones vuelven lento cada intento de adivinanza. El hash y la sal se guardan codificados en Base64 en la tabla \texttt{users}, y el arreglo con la contraseña se borra de memoria en cuanto termina el cálculo. La Figura~\ref{fig:registro} muestra el recorrido de un registro.
+
+\begin{figure}[!htbp]
+\caption{Diagrama de secuencia del registro de una cuenta}\label{fig:registro}
+\centering
+\begin{tikzpicture}[
+  actor/.style={draw=#1!75!black, fill=#1!15, rounded corners=3pt, font=\footnotesize\bfseries, minimum width=2.15cm, minimum height=0.7cm, align=center},
+  msg/.style={-{Stealth[length=2mm]}, line width=0.7pt, color=#1!75!black},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt, align=center}]
+\foreach \x/\n/\t/\c in {0/u/Usuario/muted, 2.55/ui/Pantalla de\\registro/appviolet, 5.1/ar/AuthRepository/appindigo, 7.65/ph/PasswordHasher/appamber, 10.2/db/Room\\(tabla users)/uncpgreen, 12.75/ds/DataStore/appteal} {
+  \node[actor=\c] (\n) at (\x,0) {\t};
+  \draw[dashed, muted!70] (\n.south) -- ++(0,-9.6);
+}
+\draw[msg=muted] (0,-1.5) -- node[lbl, above=1pt]{nombre, DNI,\\contraseña y confirmación} (2.55,-1.5);
+\draw[msg=appviolet] (2.55,-2.3) -- node[lbl, above=1pt]{register(...)} (5.1,-2.3);
+\node[draw=appindigo!75!black, fill=appindigo!8, rounded corners=3pt, font=\scriptsize, align=left, text width=4.1cm, anchor=west] at (5.35,-3.25) {Valida: DNI de 8 dígitos, nombre de 2 a 60 caracteres, contraseña de 6 a 72 y que la confirmación coincida};
+\draw[msg=appindigo] (5.1,-4.4) -- node[lbl, above=1pt, pos=0.75]{¿existe el DNI?} (10.2,-4.4);
+\draw[msg=uncpgreen] (10.2,-5.1) -- node[lbl, above=1pt, pos=0.25]{no existe} (5.1,-5.1);
+\draw[msg=appindigo] (5.1,-5.9) -- node[lbl, above=1pt]{hash(contraseña)} (7.65,-5.9);
+\draw[msg=appamber] (7.65,-6.9) -- node[lbl, above=1pt]{sal de 16 bytes y\\PBKDF2 ×100\,000} (5.1,-6.9);
+\draw[msg=appindigo] (5.1,-7.8) -- node[lbl, above=1pt, pos=0.62]{DNI, nombre, hash y sal} (10.2,-7.8);
+\draw[msg=appindigo] (5.1,-8.6) -- node[lbl, above=1pt, pos=0.82]{id del usuario} (12.75,-8.6);
+\draw[msg=appindigo] (5.1,-9.3) -- node[lbl, above=1pt]{cuenta creada} (2.55,-9.3);
+\end{tikzpicture}
+\nota{Elaboración propia a partir de \texttt{AuthRepository}, \texttt{AuthValidator} y \texttt{PasswordHasher}. Si el DNI ya existe o algún dato no es válido, el proceso se detiene con un mensaje claro y no se guarda nada.}
+\end{figure}
+
+Al iniciar sesión la aplicación busca la cuenta por DNI, lee su sal y repite el mismo cálculo con la contraseña escrita. El resultado se compara con el hash guardado mediante \texttt{MessageDigest.isEqual}, una comparación en tiempo constante que no revela, por la duración, cuántos caracteres coinciden. Para frenar la adivinanza por fuerza bruta, cada error suma un intento fallido; al quinto la cuenta se bloquea 30 segundos y el contador vuelve a cero, y un ingreso correcto borra los intentos acumulados (Figura~\ref{fig:login}).
+
+\begin{figure}[!htbp]
+\caption{Diagrama de flujo del inicio de sesión con bloqueo por intentos fallidos}\label{fig:login}
+\centering
+\begin{tikzpicture}[node distance=0.3cm and 0.5cm,
+  step/.style={draw=#1!75!black, fill=#1!12, rounded corners=4pt, font=\footnotesize, align=center, text width=3.3cm, minimum height=0.75cm},
+  dec/.style={diamond, aspect=2.4, draw=#1!75!black, fill=#1!12, font=\footnotesize, align=center, inner sep=1pt, text width=2.3cm},
+  stop/.style={draw=#1!75!black, fill=#1!22, rounded corners=9pt, font=\footnotesize, align=center, text width=3.1cm, minimum height=0.7cm},
+  yes/.style={font=\scriptsize, color=black}]
+\node[step=appviolet] (in) {DNI y contraseña};
+\node[dec=appindigo, below=of in] (fmt) {¿DNI de 8 dígitos y contraseña escrita?};
+\node[dec=appindigo, below=of fmt] (ex) {¿existe la cuenta?};
+\node[dec=appamber, below=of ex] (lock) {¿bloqueada ahora?};
+\node[step=appamber, below=of lock] (hash) {PBKDF2 con la sal guardada y comparación en tiempo constante};
+\node[dec=appindigo, below=of hash] (ok) {¿coincide?};
+\node[stop=uncpgreen, below=of ok] (succ) {Intentos a 0, guarda el id en DataStore y entra};
+\node[step=red, right=0.8cm of ok] (fail) {Intentos + 1};
+\node[dec=red, above=of fail] (five) {¿llegó a 5?};
+\node[stop=red, right=0.4cm of five, text width=2.4cm] (blk) {Bloqueo de 30 s; intentos a 0};
+\node[stop=red, above=of five, text width=2.9cm] (left) {«Te quedan N intentos»};
+\node[stop=red, left=0.7cm of fmt, text width=2.6cm] (e1) {Mensaje de dato inválido};
+\node[stop=red, left=0.7cm of ex, text width=2.6cm] (e2) {«No encontramos una cuenta»};
+\node[stop=red, left=0.7cm of lock, text width=2.6cm] (e3) {«Intenta en N s»};
+\draw[flow] (in) -- (fmt);
+\draw[flow] (fmt) -- node[yes, right]{sí} (ex);
+\draw[flow] (ex) -- node[yes, right]{sí} (lock);
+\draw[flow] (lock) -- node[yes, right]{no} (hash);
+\draw[flow] (hash) -- (ok);
+\draw[flow] (ok) -- node[yes, right]{sí} (succ);
+\draw[flow] (ok) -- node[yes, above]{no} (fail);
+\draw[flow] (fail) -- (five);
+\draw[flow] (five) -- node[yes, above]{sí} (blk);
+\draw[flow] (five) -- node[yes, right]{no} (left);
+\draw[flow] (fmt) -- node[yes, above]{no} (e1);
+\draw[flow] (ex) -- node[yes, above]{no} (e2);
+\draw[flow] (lock) -- node[yes, above]{sí} (e3);
+\end{tikzpicture}
+\nota{Elaboración propia a partir de \texttt{AuthRepository.login}. Los intentos fallidos y el fin del bloqueo se guardan en la tabla \texttt{users}, por lo que el bloqueo se mantiene aunque se cierre la aplicación.}
+\end{figure}
+
+La Tabla~\ref{tab:credenciales} resume qué datos de acceso se conservan y cuáles no se guardan en ningún momento. Además, al cerrar sesión se borran la sesión activa y la frase en construcción, de modo que la siguiente persona que use el teléfono no ve datos ajenos.
+
+\begin{table}[!htbp]
+\caption{Datos de acceso que se guardan y que no se guardan}\label{tab:credenciales}
+\setstretch{1.1}\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.3cm} X@{}}
+\toprule\headrow
+\textbf{Dato} & \textbf{¿Se guarda?} & \textbf{Detalle}\\\midrule
+Contraseña escrita & No & Solo existe en memoria durante el cálculo y se borra al terminar.\\
+Hash de la contraseña & Sí, en Room & 32 bytes (256 bits) en Base64; no permite recuperar la contraseña.\\
+Sal & Sí, en Room & 16 bytes aleatorios distintos para cada cuenta, en Base64.\\
+DNI y nombre & Sí, en Room & El DNI es único: no puede haber dos cuentas con el mismo.\\
+Intentos fallidos y bloqueo & Sí, en Room & Contador de 0 a 4 y hora de fin del bloqueo.\\
+Sesión activa & Sí, en DataStore & Solo el número identificador del usuario; se borra al cerrar sesión.\\
+Copia en la nube & No & El respaldo automático de Android está desactivado.\\\bottomrule
+\end{tabularx}
+\nota{Elaboración propia a partir de \texttt{UserEntity}, \texttt{PasswordHasher} y el manifiesto de la aplicación.}
+\end{table}
+
+\subsection{Lógica de negocio}
+Las reglas que convierten el uso de la cámara en puntaje, experiencia y progreso se concentran en las clases de dominio y en los repositorios, separadas de las pantallas para poder probarlas de forma aislada. La Tabla~\ref{tab:reglas} reúne las reglas con los mismos valores que usa el código.
+
+\begin{table}[H]
+\caption{Reglas de negocio de la aplicación}\label{tab:reglas}
+\setstretch{1.1}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.4cm} X@{}}
+\toprule\headrow
+\textbf{Regla} & \textbf{Definición}\\\midrule
+Letra confirmada & De las últimas 8 predicciones, al menos 6 deben ser la misma letra con confianza media de 0,45 o más (\texttt{SignStabilizer}).\\
+Puntaje por acierto & $100 + 20(c - 1)$, donde $c$ es el número de aciertos seguidos; saltar una letra devuelve $c$ a cero.\\
+Experiencia de una lección & Recompensa de la lección (50 a 80 XP) multiplicada por la fracción de letras acertadas, con un mínimo de 10 XP.\\
+Experiencia del reto & 15 XP por acierto en los 60 segundos, con un mínimo de 10 XP.\\
+Precisión de una sesión & Aciertos divididos entre intentos; cada letra saltada cuenta como intento fallido.\\
+Letra dominada & Al menos 3 aciertos y precisión de 75~\% o más en esa letra; con algún intento y sin cumplirlo, está en progreso.\\
+Día activo & Día en que se completó una práctica o se guardó una frase; cada acción suma 1 al día.\\
+Racha diaria & Días activos consecutivos que terminan hoy, o ayer si hoy aún no hubo actividad; también se guarda la racha más larga.\\
+Niveles & Principiante (0 XP), Aprendiz LSP (150), Explorador (400), Practicante (800), Comunicador (1400) y Maestro LSP (2200).\\\bottomrule
+\end{tabularx}
+\nota{Elaboración propia a partir de \texttt{SignStabilizer}, \texttt{PracticeScreen}, \texttt{PracticeRepository}, \texttt{HistoryRepository}, \texttt{MasteryCalculator}, \texttt{StreakCalculator} y \texttt{PracticeCurriculum}.}
+\end{table}
+
+La racha se calcula a partir de la tabla \texttt{activity\_days}. Si $A$ es el conjunto de días con al menos una acción y $h$ es el día de hoy, el día de partida es $d_0 = h$ cuando $h \in A$, o $d_0 = h - 1$ cuando $h \notin A$ y $h - 1 \in A$; la racha actual es el mayor $n$ tal que $d_0, d_0 - 1, \dots, d_0 - n + 1$ pertenecen a $A$. Así, una persona que practicó ayer no pierde su racha por la mañana, antes de practicar.
+
+Cada letra pasa por tres estados según sus intentos acumulados (Figura~\ref{fig:estados}). El estado se recalcula con cada intento, de modo que una letra dominada puede volver a «en progreso» si su precisión baja del 75~\%.
+
+\begin{figure}[!htbp]
+\caption{Diagrama de estados del dominio de una letra}\label{fig:estados}
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=#1!75!black, fill=#1!15, rounded corners=10pt, font=\small\bfseries, align=center, minimum width=3.0cm, minimum height=1.0cm},
+  tr/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, color=muted},
+  lb/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt}]
+\node[st=muted] (ns) at (0,0) {Por practicar\\{\scriptsize\normalfont sin intentos}};
+\node[st=appviolet] (ip) at (5.4,0) {En progreso\\{\scriptsize\normalfont menos de 3 aciertos o < 75 \%}};
+\node[st=appteal] (ms) at (10.8,0) {Dominada\\{\scriptsize\normalfont 3 o más aciertos y ≥ 75 \%}};
+\draw[tr] (ns) -- node[lb, above=2pt]{primer intento} (ip);
+\draw[tr] (ip.north east) to[bend left=25] node[lb, above]{acierto que cumple ambas condiciones} (ms.north west);
+\draw[tr] (ms.south west) to[bend left=25] node[lb, below]{fallo o salto que baja la precisión de 75 \%} (ip.south east);
+\end{tikzpicture}
+\nota{Elaboración propia a partir de \texttt{MasteryCalculator}. Mientras no se cumplan ambas condiciones, los nuevos intentos mantienen la letra en progreso. El panel de progreso colorea cada letra según este estado.}
+\end{figure}
+
+La Figura~\ref{fig:sesion} resume el flujo completo de una sesión de práctica, desde que la cámara confirma una letra hasta que el resultado se refleja en la experiencia, el dominio y la racha.
+
+\begin{figure}[!htbp]
+\caption{Flujo de una sesión de práctica y su registro}\label{fig:sesion}
+\centering
+\begin{tikzpicture}[node distance=0.38cm and 0.5cm,
+  step/.style={draw=#1!75!black, fill=#1!12, rounded corners=4pt, font=\footnotesize, align=center, text width=3.6cm, minimum height=0.75cm},
+  dec/.style={diamond, aspect=2.4, draw=#1!75!black, fill=#1!12, font=\footnotesize, align=center, inner sep=1pt, text width=2.2cm},
+  yes/.style={font=\scriptsize}]
+\node[step=appviolet] (start) {Elegir lección o reto contrarreloj};
+\node[step=appamber, below=of start] (target) {Mostrar la letra objetivo (con pista opcional)};
+\node[step=appamber, below=of target] (cam) {La cámara confirma una letra (8 cuadros, 6 votos, confianza ≥ 0,45)};
+\node[dec=appindigo, below=of cam] (eq) {¿es la letra objetivo?};
+\node[step=uncpgreen, below=of eq] (hit) {Acierto: vibra, la pronuncia, suma $100 + 20(c-1)$ puntos y $c + 1$};
+\node[step=appindigo, below=of hit] (rec) {Guarda el intento en \texttt{letter\_mastery}};
+\node[dec=appindigo, below=of rec] (end) {¿terminó la lección o los 60 s?};
+\node[step=uncpgreen, below=of end] (save) {Guarda la sesión, suma XP al usuario y 1 acción al día en \texttt{activity\_days}};
+\node[step=appteal, below=of save] (dash) {El panel recalcula dominio, precisión, nivel y racha};
+\node[step=red, right=1.2cm of eq, text width=2.9cm] (skip) {El usuario salta la letra: intento fallido y $c = 0$};
+\draw[flow] (start) -- (target); \draw[flow] (target) -- (cam); \draw[flow] (cam) -- (eq);
+\draw[flow] (eq) -- node[yes, right]{sí} (hit);
+\draw[flow] (eq.west) -- node[yes, above]{no} ++(-1.1,0) |- (cam.west);
+\draw[flow] (hit) -- (rec); \draw[flow] (rec) -- (end);
+\draw[flow] (skip.south) |- (rec.east);
+\draw[flow] (end) -- node[yes, right]{sí} (save);
+\draw[flow] (end.west) -- node[yes, above]{no} ++(-1.5,0) |- (target.west);
+\draw[flow] (save) -- (dash);
+\end{tikzpicture}
+\nota{Elaboración propia a partir de \texttt{PracticeScreen} y \texttt{PracticeRepository}. En el reto contrarreloj las letras se eligen al azar sin repetir la anterior; en una lección se recorren en orden.}
+\end{figure}
 
 \subsection{Estrategia de verificación del software}
 La aplicación se verifica con pruebas automatizadas que se ejecutan en la computadora de desarrollo con JUnit y Robolectric. Las pruebas de paridad comprueban que la lectura del modelo en Android produzca las mismas letras que el modelo original; las de seguridad validan el formato del DNI, los duplicados, la sal única y el bloqueo; las de dominio verifican la racha, el criterio de dominio, la cobertura de las 24 letras en las lecciones y el cálculo del primer recordatorio; las de repositorio recorren el guardado y la búsqueda en Room; y las de interfaz renderizan pantallas en un teléfono de 360 × 800 dp para confirmar que los controles quedan visibles y accesibles. Además, la compilación de publicación ejecuta el análisis de Android Lint antes de generar el instalable.
